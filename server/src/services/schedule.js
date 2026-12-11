@@ -1,4 +1,4 @@
-import {canonicalMinute,prepareReservation} from "./reservationRules.js";
+import {canonicalMinute,prepareReservationIntent} from "./reservationIntent.js";
 import {getAgent} from "../data/agents.js";
 
 export const TIME_ZONE="Asia/Kolkata";
@@ -14,7 +14,7 @@ export function withinBusinessHours(start,end){
   return b>a&&Math.floor(a/DAY)===Math.floor(b/DAY)&&a%DAY>=OPEN&&b%DAY<=CLOSE;
 }
 export function validateSchedule(input,now=Date.now()){
-  const prepared=prepareReservation(input,now);
+  const prepared=prepareReservationIntent(input,now);
   if(!withinBusinessHours(prepared.startDateTime,prepared.endDateTime))throw new Error("outside_business_hours");
   return prepared;
 }
