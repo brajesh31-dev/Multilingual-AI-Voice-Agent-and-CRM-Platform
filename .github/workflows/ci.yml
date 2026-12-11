@@ -27,6 +27,7 @@ jobs:
       - run: node --test scripts/check-backend.mjs
       - run: node --test scripts/check-access.mjs
       - run: node --test scripts/check-agents.mjs
+      - run: node --test scripts/check-voice.mjs
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
