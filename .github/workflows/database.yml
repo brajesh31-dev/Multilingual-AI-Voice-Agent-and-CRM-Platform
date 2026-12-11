@@ -1,0 +1,34 @@
+name: VoxNexus disposable MongoDB verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reservations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --prefix server --ignore-scripts --no-audit --no-fund
+      - name: Verify disposable database and atomic reservation contracts
+        env:
+          VOXNEXUS_DISPOSABLE_DB: '1'
+        run: node --test scripts/check-database.mjs
