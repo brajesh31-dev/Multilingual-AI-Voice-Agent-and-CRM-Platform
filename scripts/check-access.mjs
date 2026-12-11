@@ -78,3 +78,27 @@ test("fixed request budget limits invalid attempts and resets without trusting p
     now=1001;assert.equal((await request("/api/leads",{origin,role:"viewer"})).status,200);
   }finally{limited.closeAllConnections();await new Promise(r=>limited.close(r));}
 });
+
+test("fictional appointment endpoints enforce roles, confirmation and revision checks",async()=>{
+  const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const at=h=>date+"T"+h+":00.000Z";
+  const body={agentKey:"voxnexus",serviceKey:"strategy",requestKey:"fixture_http_booking_01",startDateTime:at("05:00"),endDateTime:at("05:30"),explicitConfirmation:true};
+  const path="/api/appointments";
+  assert.equal((await request(path)).status,401);
+  assert.equal((await request(path,{role:"viewer",method:"POST",body})).status,403);
+  assert.equal((await request(path,{role:"operator",method:"POST",body:{...body,explicitConfirmation:false}})).status,400);
+  assert.equal((await request(path,{role:"operator",method:"POST",body:{...body,email:"fixture"}})).status,400);
+  const created=await request(path,{role:"operator",method:"POST",body});
+  assert.equal(created.status,200);assert.equal(created.body.data.calendar.externalSync,false);
+  const available=await request(path+"/availability",{role:"viewer",method:"POST",body:{agentKey:body.agentKey,serviceKey:body.serviceKey,from:at("05:00"),to:at("07:00")}});
+  assert.equal(available.body.data[0].startDateTime,at("05:30"));
+  const move={agentKey:body.agentKey,requestKey:body.requestKey,revision:0,startDateTime:at("06:00"),endDateTime:at("06:30"),explicitConfirmation:true};
+  const moved=await request(path+"/reschedule",{role:"operator",method:"PATCH",body:move});
+  assert.equal(moved.status,200);assert.equal(moved.body.data.revision,1);
+  assert.equal((await request(path+"/reschedule",{role:"operator",method:"PATCH",body:move})).status,409);
+  const cancel={agentKey:body.agentKey,requestKey:body.requestKey,revision:1,explicitConfirmation:true};
+  assert.equal((await request(path+"/cancel",{role:"operator",method:"PATCH",body:cancel})).status,403);
+  const cancelled=await request(path+"/cancel",{role:"admin",method:"PATCH",body:cancel});
+  assert.equal(cancelled.body.data.calendar.status,"cancelled");
+  assert.equal((await request(path,{role:"viewer"})).body.data.length,1);
+});
