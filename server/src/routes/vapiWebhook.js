@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { verifySharedSecret } from "../../../src/security.js";
 import mongoose from "mongoose";
 import { getAgent } from "../data/agents.js";
 import { findOpenSlots, isSlotOpen, getService, humanSlot } from "../services/booking.js";
@@ -35,7 +36,7 @@ async function resolveAgent(req, message) {
 
 router.post("/webhook", async (req, res) => {
   const secret = req.get("x-vapi-secret");
-  if (process.env.VAPI_WEBHOOK_SECRET && secret !== process.env.VAPI_WEBHOOK_SECRET) {
+  if (!process.env.VAPI_WEBHOOK_SECRET || !verifySharedSecret(secret, process.env.VAPI_WEBHOOK_SECRET)) {
     return res.status(401).json({ error: "bad secret" });
   }
 
