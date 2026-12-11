@@ -40,6 +40,8 @@ jobs:
         run: BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-accessibility.mjs
       - name: Verify README links and original banner
         run: python scripts/check-readme.py
+      - name: Verify current engineering documentation
+        run: python scripts/check-documentation.py
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
