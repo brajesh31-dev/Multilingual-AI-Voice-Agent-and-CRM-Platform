@@ -8,7 +8,7 @@ Each update should distinguish verified completion, implementation in progress, 
 | 02 | Naming and rebranding | Complete for private branding review and public foundation: 16 original files edited privately, identity consistency checked; see BRANDING.md |
 | 03 | Source permissions and licensing | Complete: owner confirmed modification and public redistribution under MIT; dependency terms preserved |
 | 04 | Repository initialization | Complete: public repository and main initialized |
-| 05 | Authorized source integration | Current phase: authorized original source prepared for integration; upload and verification pending |
+| 05 | Authorized source integration | Current phase: authorized 42-file staging package prepared; three original application files integrated; remaining source, lockfiles and build verification pending |
 | 06 | Backend architecture and refactoring | Pending |
 | 07 | Database schema and booking reliability | Partial: pure interval validation; persistence and atomic booking pending |
 | 08 | Authentication and authorization | Partial: fail-closed primitives; actual routes and RBAC pending |
@@ -30,4 +30,4 @@ Each update should distinguish verified completion, implementation in progress, 
 | 24 | Pull requests and branch cleanup | Pending final verification |
 | 25 | Final verification and release | Pending |
 
-Original source is not republished. Phase 03 complete. Phase 04 was completed previously. Current gate: Phase 05, integrate the authorized original source, retain dependency notices, exclude sensitive configuration and verify the resulting source and build before moving to Phase 06. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
+The original source has begun integration under the owner's MIT authorization; the application is not yet runnable. Phase 03 complete. Phase 04 was completed previously. Current gate: Phase 05, integrate the authorized original source, retain dependency notices, exclude sensitive configuration and verify the resulting source and build before moving to Phase 06. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
