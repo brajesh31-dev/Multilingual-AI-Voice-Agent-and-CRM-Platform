@@ -29,7 +29,7 @@ export function humanSlot(date, tz = TZ()) {
 
 export function getService(agent, serviceKey) {
   if (!agent?.services?.length) return null;
-  return agent.services.find((s) => s.key === serviceKey) || agent.services[0];
+  return serviceKey ? agent.services.find((s) => s.key === serviceKey) || null : agent.services[0];
 }
 
 /**
@@ -45,7 +45,9 @@ export async function findOpenSlots({
 }) {
   const tz = TZ();
   const service = getService(agent, serviceKey);
-  const durationMin = service?.durationMin || 30;
+  if (!dbReady()) throw new Error('availability_unknown');
+  if (!service) throw new Error('unknown_service');
+  const durationMin = service.durationMin;
   const stepMs = durationMin * 60 * 1000;
   const bhStart = agent.businessHoursStart ?? 10;
   const bhEnd = agent.businessHoursEnd ?? 19;
@@ -58,11 +60,12 @@ export async function findOpenSlots({
 
   // Existing confirmed bookings for this agent in the window.
   let busy = [];
-  if (dbReady()) {
+  {
     const rows = await Booking.find({
       agentKey: agent.key,
       status: "confirmed",
-      startDateTime: { $gte: from.toISOString(), $lte: to.toISOString() },
+      startDateTime: { $lt: to.toISOString() },
+      endDateTime: { $gt: from.toISOString() },
     })
       .select("startDateTime endDateTime")
       .lean();
@@ -97,7 +100,7 @@ export async function findOpenSlots({
 
 /** Is a specific slot still open for this agent? */
 export async function isSlotOpen(agentKey, startDateTime, endDateTime) {
-  if (!dbReady()) return true; // best-effort; don't block booking if DB down
+  if (!dbReady()) return false; // unknown availability must fail closed
   const clash = await Booking.findOne({
     agentKey,
     status: "confirmed",
