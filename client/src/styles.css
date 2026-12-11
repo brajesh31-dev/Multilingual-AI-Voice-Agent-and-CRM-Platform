@@ -201,3 +201,11 @@ footer { border-top: 1px solid var(--line); }
   .grid { grid-template-columns: 1fr; }
   .hero { padding: 52px 0 32px; }
 }
+
+/* Offline voice demonstration */
+.voice-fixture { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.voice-controls { flex-wrap: wrap; }
+.voice-fixture .langs { flex-wrap: wrap; }
+.voice-fixture button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.voice-fixture .bubble { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .voice-fixture .orb__core { transition: none; } }
