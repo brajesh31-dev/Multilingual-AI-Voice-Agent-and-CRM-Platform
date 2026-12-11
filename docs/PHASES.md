@@ -8,7 +8,7 @@ Each update should distinguish verified completion, implementation in progress, 
 | 02 | Naming and rebranding | Complete for private branding review and public foundation: 16 original files edited privately, identity consistency checked; see BRANDING.md |
 | 03 | Source permissions and licensing | Complete: owner confirmed modification and public redistribution under MIT; dependency terms preserved |
 | 04 | Repository initialization | Complete: public repository and main initialized |
-| 05 | Authorized source integration | Current phase: original application modules imported; exact lockfile restoration and build/smoke verification outstanding |
+| 05 | Authorized source integration | Complete: authorized source imported, exact lockfiles committed, build and loopback smoke tests passed (48866278665) |
 | 06 | Backend architecture and refactoring | Pending |
 | 07 | Database schema and booking reliability | Partial: pure interval validation; persistence and atomic booking pending |
 | 08 | Authentication and authorization | Partial: fail-closed primitives; actual routes and RBAC pending |
@@ -25,9 +25,9 @@ Each update should distinguish verified completion, implementation in progress, 
 | 19 | Personal branding and SEO | Partial: maintainer and repository identity; site metadata pending |
 | 20 | GitHub About, topics and homepage | Pending |
 | 21 | CI/CD and security auditing | Partial: foundation CI passed; full security workflows pending |
-| 22 | Unit, integration and browser testing | Partial: 11 foundation tests passed (run 48859574716); integration verification pending |
+| 22 | Unit, integration and browser testing | Partial: 11 foundation tests and original source integration passed (48866278665); comprehensive tests pending |
 | 23 | GitHub Pages deployment and live checks | Pending |
 | 24 | Pull requests and branch cleanup | Pending final verification |
 | 25 | Final verification and release | Pending |
 
-The original application modules have been integrated under the owner's MIT authorization; runnable build verification remains outstanding. Phase 03 complete. Phase 04 was completed previously. Current gate: Phase 05, integrate the authorized original source, retain dependency notices, exclude sensitive configuration and verify the resulting source and build before moving to Phase 06. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
+Phases 01–05 are complete for the documented source integration scope. Current gate: Phase 06, refactor the backend architecture and verify its credential-free execution before advancing to Phase 07. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
