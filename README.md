@@ -56,3 +56,7 @@ The original voice widget now offers English, Hindi and Marathi scripted session
 ## Fictional CRM workspace
 
 [CRM and sales pipeline](docs/CRM.md) describes the five-stage browser-only pipeline, sample lead creation, unified fictional appointment lifecycle, per-agent totals and local JSON export. The protected local HTTP API uses the same state model in a separate instance. No real customer records, backend or credentials are required by the browser demo. Public deployment remains gated on complete review.
+
+## Static website workspace
+
+The [nine-view workspace](docs/WEBSITE.md) includes Overview, Agent studio, CRM, Analytics, Services, Calendar, Prompt studio, Privacy and Guide. The public-demo design uses scripted text only; the previously tested local speech adapter is inactive. The browser keeps fictional CRM and scenario state in memory without provider credentials, backend requests, audio or microphone access. Full-stack [CI 48896495666](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48896495666) and [MongoDB CI 48896495626](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48896495626) passed at the consolidated Phase 14 implementation revision. The public Pages deployment is still gated.
