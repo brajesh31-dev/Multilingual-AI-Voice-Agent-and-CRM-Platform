@@ -1,0 +1,20 @@
+{
+  "name": "voxnexus-ai",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "type": "module",
+  "description": "Multilingual AI voice agent and CRM platform foundations",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform.git"
+  },
+  "homepage": "https://brajesh31.com/",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
