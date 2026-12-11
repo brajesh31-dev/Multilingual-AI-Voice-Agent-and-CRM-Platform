@@ -1,25 +1,42 @@
 import {useEffect,useState} from "react";
+import {AnimatePresence,MotionConfig} from "framer-motion";
 import {Cpu} from "lucide-react";
+import IntroAnimation from "./components/IntroAnimation.jsx";
 import AgentGallery from "./components/AgentGallery.jsx";
 import CRM from "./components/CRM.jsx";
 import Analytics from "./components/Analytics.jsx";
-import {Catalog,Calendar,Guide,Privacy} from "./components/WorkspacePages.jsx";
+import {PAGES,Overview,Catalog,CalendarView,PromptStudio,Integrations,Guide} from "./components/Workspace.jsx";
 import {createCRM} from "../../src/crm.js";
 import {createSimulation} from "../../src/simulation.js";
 import {AGENTS} from "../../server/src/data/agents.js";
 import {createFixtureAppointments} from "../../server/src/services/fixtureAppointments.js";
 
-const views=[["demos","Demos"],["catalog","Catalog"],["crm","CRM"],["calendar","Calendar"],["analytics","Analytics"],["guide","Guide"],["privacy","Privacy"]];
-const readView=()=>{const key=window.location.hash.slice(1);return views.some(([v])=>v===key)?key:"demos";};
+function readRoute(){const id=window.location.hash.slice(1);return PAGES.some(([key])=>key===id)?id:"home";}
 export default function App(){
  const [workspace]=useState(()=>{const crm=createCRM({agents:AGENTS,appointments:createFixtureAppointments()});return {crm,simulation:createSimulation({crm,agents:AGENTS})};});
- const [view,setView]=useState(readView);
- useEffect(()=>{const change=()=>{setView(readView());window.scrollTo(0,0);};window.addEventListener("hashchange",change);return()=>window.removeEventListener("hashchange",change);},[]);
- function navigate(key){if(!views.some(([v])=>v===key))return;window.location.hash=key;setView(key);window.scrollTo(0,0);}
- return <div className="app">
- <header className="topbar"><div className="wrap topbar__in"><div className="brand"><span className="brand__mark"><Cpu size={16}/></span>VoxNexus<span className="brand__ai">AI</span></div><nav className="nav" aria-label="Main navigation">{views.map(([key,label])=><button key={key} className={view===key?"on":""} aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{label}</button>)}</nav></div></header>
- <div className="demo-strip">STATIC WORKSPACE · FICTIONAL DATA · NO LIVE INTEGRATIONS</div>
- <main id="main-content">{view==="demos"?<AgentGallery/>:view==="catalog"?<Catalog navigate={navigate}/>:view==="crm"?<CRM crm={workspace.crm}/>:view==="calendar"?<Calendar crm={workspace.crm} navigate={navigate}/>:view==="analytics"?<Analytics {...workspace}/>:view==="guide"?<Guide navigate={navigate}/>:<Privacy navigate={navigate}/>}</main>
- <footer><div className="wrap footer__in"><span>VoxNexus AI · Maintainer: Brajesh Kumar</span><span>EN · हिंदी · मराठी · Fictional demo</span></div></footer>
- </div>;
+ const [view,setView]=useState(readRoute),[showIntro,setShowIntro]=useState(false);
+ useEffect(()=>{
+  const sync=()=>{const id=readRoute();setView(id);window.scrollTo(0,0);};
+  window.addEventListener("hashchange",sync);return ()=>window.removeEventListener("hashchange",sync);
+ },[]);
+ useEffect(()=>{document.title=PAGES.find(([key])=>key===view)[1]+" | VoxNexus AI";},[view]);
+ function navigate(id){if(PAGES.some(([key])=>key===id))window.location.hash=id;}
+ let page;
+ switch(view){
+  case "demos":page=<AgentGallery/>;break;
+  case "crm":page=<CRM crm={workspace.crm}/>;break;
+  case "analytics":page=<Analytics {...workspace}/>;break;
+  case "catalog":page=<Catalog navigate={navigate}/>;break;
+  case "calendar":page=<CalendarView crm={workspace.crm} navigate={navigate}/>;break;
+  case "prompts":page=<PromptStudio/>;break;
+  case "integrations":page=<Integrations/>;break;
+  case "docs":page=<Guide navigate={navigate}/>;break;
+  default:page=<><Overview {...workspace} navigate={navigate}/><div className="wrap intro-replay"><button className="btn" onClick={()=>setShowIntro(true)}>Play studio intro</button></div></>;
+ }
+ return <MotionConfig reducedMotion="user"><div className="app">
+  <AnimatePresence>{showIntro&&<IntroAnimation key="intro" onDone={()=>setShowIntro(false)}/>}</AnimatePresence>
+  <header className="topbar"><div className="wrap topbar__in workspace-nav"><a className="brand" href="#home"><span className="brand__mark"><Cpu size={16}/></span>VoxNexus<span className="brand__ai">AI</span></a><nav className="nav" aria-label="Workspace navigation">{PAGES.map(([id,label])=><a key={id} href={"#"+id} className={view===id?"on":""} aria-current={view===id?"page":undefined}>{label}</a>)}</nav></div></header>
+  <main id="main-content">{page}</main>
+  <footer><div className="wrap footer__in"><span>VoxNexus AI · Fictional demonstration · Brajesh Kumar</span><span>EN · हिंदी · मराठी</span><a href="#integrations">Privacy &amp; integrations</a></div></footer>
+ </div></MotionConfig>;
 }
