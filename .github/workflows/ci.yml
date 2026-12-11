@@ -32,10 +32,12 @@ jobs:
       - run: node --test scripts/check-simulation.mjs
       - name: Install isolated Chromium test tooling
         run: |
-          npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
           node "$RUNNER_TEMP/voxnexus-browser/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Verify actual static CRM in Chromium
         run: BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-crm-browser.mjs
+      - name: Verify accessibility and responsive UX in Chromium
+        run: BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-accessibility.mjs
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
