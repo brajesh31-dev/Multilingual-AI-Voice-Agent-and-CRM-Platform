@@ -1,0 +1,30 @@
+name: VoxNexus foundation CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Inspect tracked paths
+        run: |
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          restricted=[p for p in paths if p.startswith(("original/","private-review/")) or p.endswith((".zip",".pem",".key")) or (p.split("/")[-1].startswith(".env") and not p.endswith(".env.example"))]
+          if restricted:
+              raise SystemExit("Restricted paths found")
+          print("No restricted tracked paths detected.")
+          PY
