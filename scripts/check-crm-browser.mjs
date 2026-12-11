@@ -18,8 +18,13 @@ try{
   await context.route("**/*",route=>{const url=route.request().url();if(url.startsWith(origin+"/")&&!url.includes("/api/"))return route.continue();external.push(url);return route.abort();});
   await context.addInitScript(()=>{sessionStorage.setItem("tc_intro_seen","1");Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>{throw Error("Microphone requested");}});});
   const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
-  await page.goto(origin);await page.getByRole("heading",{name:"Fictional demo agents"}).waitFor();
-  await page.getByRole("button",{name:"CRM",exact:true}).click();
+  await page.goto(origin);await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  const nav=page.getByRole("navigation",{name:"Workspace navigation"});
+  for(const [label,heading] of [["Services","Service catalog"],["Calendar","Appointment calendar"],["Prompt studio","Prompt studio"],["Integrations","Integrations & privacy"],["Guide","Workspace guide"],["Agent studio","Fictional demo agents"]]){
+    await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();
+  }
+  await page.goBack();await page.getByRole("heading",{name:"Workspace guide"}).waitFor();await page.goForward();await page.getByRole("heading",{name:"Fictional demo agents"}).waitFor();
+  await nav.getByRole("link",{name:"CRM",exact:true}).click();
   await page.getByRole("heading",{name:"CRM & sales pipeline"}).waitFor();
   assert.equal(await page.getByTestId("lead-count").innerText(),"8");
   await page.getByRole("button",{name:"Add sample lead"}).click();
@@ -44,7 +49,7 @@ try{
   await page.getByRole("button",{name:"Pipeline",exact:true}).click();
   await page.getByRole("region",{name:"Qualified",exact:true}).getByTestId("lead-fixture-added-1").waitFor();
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Export fictional JSON"}).click();assert.equal((await download).suggestedFilename(),"voxnexus-fictional-crm.json");
-  await page.getByRole("button",{name:"Analytics",exact:true}).click();
+  await nav.getByRole("link",{name:"Analytics",exact:true}).click();
   await page.getByRole("heading",{name:"Analytics & conversation simulation"}).waitFor();
   assert.equal(await page.getByTestId("scenario-count").innerText(),"0");
   await page.getByLabel("Scenario language").selectOption("hi");
@@ -59,12 +64,14 @@ try{
   assert.equal(await page.getByTestId("scenario-count").innerText(),"3");
   assert.equal(await page.getByTestId("scenario-booked-rate").innerText(),"33%");
   assert.equal(await page.getByTestId("analytics-active-bookings").innerText(),"1");
+  await nav.getByRole("link",{name:"Calendar",exact:true}).click();await page.getByRole("heading",{name:"Appointment calendar"}).waitFor();assert.equal(await page.getByLabel("Calendar records").locator("article").count(),2);
+  await nav.getByRole("link",{name:"Analytics",exact:true}).click();await page.getByTestId("scenario-count").waitFor();
   await page.getByLabel("Analytics language").selectOption("hi");
   assert.equal(await page.getByTestId("scenario-count").innerText(),"1");
-  await page.getByRole("button",{name:"CRM",exact:true}).click();
+  await nav.getByRole("link",{name:"CRM",exact:true}).click();
   assert.equal(await page.getByTestId("lead-count").innerText(),"11");
   assert.equal(await page.getByTestId("booking-count").innerText(),"1");
-  await page.getByRole("button",{name:"Analytics",exact:true}).click();
+  await nav.getByRole("link",{name:"Analytics",exact:true}).click();
   assert.equal(await page.getByTestId("scenario-count").innerText(),"3");
   await page.getByRole("button",{name:"Catalog",exact:true}).click();
   await page.getByRole("heading",{name:"Service catalog",exact:true}).waitFor();
@@ -98,6 +105,10 @@ try{
   }
   await page.goto(origin+"/#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Unexpected mobile page overflow");
+  for(const [label,heading] of [["Overview","Intelligent conversations. Connected workflows."],["Services","Service catalog"],["Calendar","Appointment calendar"],["Prompt studio","Prompt studio"],["Integrations","Integrations & privacy"],["Guide","Workspace guide"],["Agent studio","Fictional demo agents"]]){
+    await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile overflow on "+label);
+  }
+  await page.goto(origin+"/#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log("PASS browser CRM: actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all seven views, text-only dialog, hash navigation, mobile width, no API or external requests.");
   await context.close();
