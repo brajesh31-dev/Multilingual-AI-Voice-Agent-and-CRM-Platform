@@ -36,3 +36,7 @@ No external API credentials are required for foundation tests. The full-stack in
 MIT for owner-authorized project source and newly developed software and documentation to the extent of the copyright holder's rights. Copyright 2026 Brajesh Kumar. This does not relicense third-party libraries, external assets or provider accounts.
 
 GitHub: brajesh31-dev · Branding: brajesh31.
+
+## Local authorization verification
+
+The opt-in fictional CRM mode supports viewer, operator and administrator roles with separate webhook authentication. See [authentication](docs/AUTHENTICATION.md). All seven access-control tests passed in [full-stack CI 48878850166](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48878850166). Live CRM and provider routes remain disabled.
