@@ -22,4 +22,4 @@ No node_modules directory, provider account identifiers, real secrets, customer 
 
 ## Current gate
 
-Phase 3 is complete for the owner's source licensing scope. Public source integration is a separate phase; the original application modules have been uploaded; exact lockfile restoration and runtime verification remain pending. Third-party notice completeness will be verified against installed dependencies and actual build artifacts before release.
+Phase 3 is complete for the owner's source licensing scope. Public source integration is a separate phase; the original application modules have been uploaded; exact lockfile restoration, frontend build and credential-free smoke verification passed in run 48866278665. Third-party notice completeness will be verified against installed dependencies and actual build artifacts before release.
