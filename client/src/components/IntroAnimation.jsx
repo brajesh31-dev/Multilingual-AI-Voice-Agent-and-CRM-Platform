@@ -64,14 +64,14 @@ export default function IntroAnimation({ onDone }) {
           {phase === 1 && (
             <motion.div key="tag" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4 }}>
               <motion.p className="intro__eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 }}>
-                What we do
+                Demonstration scope
               </motion.p>
               <h2 className="intro__tag" style={{ marginTop: 14 }}>
-                {["We build", "anything", "in tech."].map((w, i) => (
+                {["Explore", "fictional", "workflows."].map((w, i) => (
                   <motion.span key={i} style={{ display: "block" }}
                     initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.5, delay: 0.1 + i * 0.12, ease }}>
-                    {w === "anything" ? <span className="u">{w}</span> : w}
+                    {w === "fictional" ? <span className="u">{w}</span> : w}
                   </motion.span>
                 ))}
               </h2>
@@ -81,7 +81,7 @@ export default function IntroAnimation({ onDone }) {
           {/* Phase 2 — services montage */}
           {phase === 2 && (
             <motion.div key="svc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.35 }}>
-              <p className="intro__eyebrow" style={{ marginBottom: 24 }}>Our services</p>
+              <p className="intro__eyebrow" style={{ marginBottom: 24 }}>Sample capabilities</p>
               <div className="intro__services">
                 {SERVICES.map((s, i) => (
                   <motion.span key={s.label} className="svc"
@@ -102,7 +102,7 @@ export default function IntroAnimation({ onDone }) {
             <motion.div key="hand" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }}>
               <p className="intro__eyebrow">Now — experience it</p>
               <h2 className="intro__tag" style={{ marginTop: 14 }}>
-                Talk to our <span className="u">voice agents.</span>
+                Explore scripted <span className="u">AI agents.</span>
               </h2>
             </motion.div>
           )}
