@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Mic } from "lucide-react";
+import { ArrowRight, MessageSquare } from "lucide-react";
 import { AgentIcon } from "../lib/icons.jsx";
 import VoiceWidget from "./VoiceWidget.jsx";
 
@@ -18,9 +18,9 @@ export default function AgentGallery() {
       <section className="hero">
         <div className="wrap">
           <span className="eyebrow hero__eyebrow"><span className="dot" /> VoxNexus AI · Voice Agent Studio</span>
-          <h1>Explore AI agents that listen, guide, and <span className="u">assist.</span></h1>
+          <h1>Explore AI scripted AI agents that guide and <span className="u">assist.</span></h1>
           <p className="lead">
-            Explore eight fictional industry agents in English, हिंदी, or मराठी. Try scripted conversations and optional device-local playback. No microphone, external voice connection or real booking.
+            Explore eight fictional industry agents in English, हिंदी, or मराठी. Try scripted text conversations without audio playback. No microphone, external voice connection or real booking.
           </p>
           <div className="hero__langs">
             <span><b>8</b> fictional agents</span>
@@ -54,7 +54,7 @@ export default function AgentGallery() {
               <h3 className="card__brand">{a.brand}</h3>
               <p className="card__tag">{a.tagline}</p>
               <div className="card__foot">
-                <span className="card__agent"><Mic size={14} strokeWidth={2} /> {a.agentName}</span>
+                <span className="card__agent"><MessageSquare size={14} strokeWidth={2} /> {a.agentName}</span>
                 <span className="card__cta">simulate <ArrowRight className="arr" size={13}/></span>
               </div>
             </motion.button>
