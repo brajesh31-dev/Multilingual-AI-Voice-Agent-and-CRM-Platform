@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion,useReducedMotion } from "framer-motion";
 import { ArrowRight, MessageSquare } from "lucide-react";
 import { AgentIcon } from "../lib/icons.jsx";
 import VoiceWidget from "./VoiceWidget.jsx";
@@ -10,6 +10,7 @@ const agents=AGENTS.map(a=>({...a,greetings:buildGreetings(a)}));
 export default function AgentGallery() {
   const [active, setActive] = useState(null);
   const trigger = useRef(null);
+  const reduced=useReducedMotion();
   const close = () => { setActive(null); requestAnimationFrame(() => trigger.current?.focus()); };
 
   return (
@@ -18,7 +19,7 @@ export default function AgentGallery() {
       <section className="hero">
         <div className="wrap">
           <span className="eyebrow hero__eyebrow"><span className="dot" /> VoxNexus AI · Voice Agent Studio</span>
-          <h1>Explore AI scripted AI agents that guide and <span className="u">assist.</span></h1>
+          <h1>Explore scripted AI agents that guide and <span className="u">assist.</span></h1>
           <p className="lead">
             Explore eight fictional industry agents in English, हिंदी, or मराठी. Try scripted text conversations without audio playback. No microphone, external voice connection or real booking.
           </p>
@@ -43,15 +44,15 @@ export default function AgentGallery() {
             <motion.button
               key={a.key} className="card" onClick={(e) => { trigger.current = e.currentTarget; setActive(a); }}
               style={{ "--accent-c": a.color }}
-              initial={{ opacity: 0, y: 18 }}
+              initial={reduced?false:{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduced?0:0.45, delay: reduced?0:(i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
             >
               <span className="card__accent" />
               <span className="card__icon"><AgentIcon agentKey={a.key} size={24} /></span>
               <span className="card__industry">{a.industry}</span>
-              <h3 className="card__brand">{a.brand}</h3>
+              <span className="card__brand">{a.brand}</span>
               <p className="card__tag">{a.tagline}</p>
               <div className="card__foot">
                 <span className="card__agent"><MessageSquare size={14} strokeWidth={2} /> {a.agentName}</span>
@@ -63,9 +64,7 @@ export default function AgentGallery() {
       </section>
 
       {active && (
-        <div className="modal" onClick={(e) => e.target.classList.contains("modal") && close()}>
-          <VoiceWidget key={active.key} agent={active} onClose={close} />
-        </div>
+        <VoiceWidget key={active.key} agent={active} onClose={close} />
       )}
     </>
   );
