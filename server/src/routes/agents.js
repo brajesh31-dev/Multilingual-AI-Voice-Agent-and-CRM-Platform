@@ -120,7 +120,7 @@ router.get("/stats", async (_req, res) => {
   try {
     if (!dbReady()) return res.json({ totals: {}, perAgent: [] });
     const [leadAgg, bookingAgg] = await Promise.all([
-      Lead.aggregate([{ $group: { _id: "$agentKey", leads: { $sum: 1 }, booked: { $sum: { $cond: [{ $eq: ["$status", "booked"] }, 1, 0] } } }]),
+      Lead.aggregate([{ $group: { _id: "$agentKey", leads: { $sum: 1 }, booked: { $sum: { $cond: [{ $eq: ["$status", "booked"] }, 1, 0] } } } }]),
       Booking.aggregate([{ $match: { status: "confirmed" } }, { $group: { _id: "$agentKey", bookings: { $sum: 1 } } }]),
     ]);
     const bookingMap = Object.fromEntries(bookingAgg.map((b) => [b._id, b.bookings]));
