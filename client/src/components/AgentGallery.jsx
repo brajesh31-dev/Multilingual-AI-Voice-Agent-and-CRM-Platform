@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Mic } from "lucide-react";
 import { AgentIcon } from "../lib/icons.jsx";
@@ -9,13 +9,15 @@ const API = import.meta.env.VITE_API_URL || "";
 export default function AgentGallery() {
   const [agents, setAgents] = useState([]);
   const [active, setActive] = useState(null);
+  const trigger = useRef(null);
+  const close = () => { setActive(null); requestAnimationFrame(() => trigger.current?.focus()); };
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch(`${API}/api/agents`)
-      .then((r) => r.json())
-      .then((d) => setAgents(Array.isArray(d) ? d : []))
+      .then((r) => { if (!r.ok) throw new Error('Catalog unavailable'); return r.json(); })
+      .then((d) => setAgents(Array.isArray(d) ? d.filter(a => a?.fictional === true && a.assistantId === null && ['en','hi','mr'].every(l => typeof a.greetings?.[l] === 'string' && a.greetings[l].trim() && a.greetings[l].length <= 1500)) : []))
       .catch(() => setErr("Couldn't load agents. Is the API running?"))
       .finally(() => setLoading(false));
   }, []);
@@ -28,7 +30,7 @@ export default function AgentGallery() {
           <span className="eyebrow hero__eyebrow"><span className="dot" /> VoxNexus AI · Voice Agent Studio</span>
           <h1>Explore AI agents that listen, guide, and <span className="u">assist.</span></h1>
           <p className="lead">
-            Explore eight fictional industry agents in English, हिंदी, or मराठी. Voice connections and real booking are disabled in this development preview.
+            Explore eight fictional industry agents in English, हिंदी, or मराठी. Try scripted conversations and optional device-local playback. No microphone, external voice connection or real booking.
           </p>
           <div className="hero__langs">
             <span><b>8</b> fictional agents</span>
@@ -51,7 +53,7 @@ export default function AgentGallery() {
         <div className="grid">
           {agents.map((a, i) => (
             <motion.button
-              key={a.key} className="card" onClick={() => setActive(a)}
+              key={a.key} className="card" onClick={(e) => { trigger.current = e.currentTarget; setActive(a); }}
               style={{ "--accent-c": a.color }}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -65,11 +67,7 @@ export default function AgentGallery() {
               <p className="card__tag">{a.tagline}</p>
               <div className="card__foot">
                 <span className="card__agent"><Mic size={14} strokeWidth={2} /> {a.agentName}</span>
-                {a.assistantId ? (
-                  <span className="card__cta">talk now <ArrowRight className="arr" size={13} strokeWidth={2.5} /></span>
-                ) : (
-                  <span className="card__cta off">offline</span>
-                )}
+                <span className="card__cta">simulate <ArrowRight className="arr" size={13}/></span>
               </div>
             </motion.button>
           ))}
@@ -77,8 +75,8 @@ export default function AgentGallery() {
       </section>
 
       {active && (
-        <div className="modal" onClick={(e) => e.target.classList.contains("modal") && setActive(null)}>
-          <VoiceWidget agent={active} onClose={() => setActive(null)} />
+        <div className="modal" onClick={(e) => e.target.classList.contains("modal") && close()}>
+          <VoiceWidget key={active.key} agent={active} onClose={close} />
         </div>
       )}
     </>
