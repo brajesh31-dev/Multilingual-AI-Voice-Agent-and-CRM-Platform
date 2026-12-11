@@ -6,18 +6,18 @@ import mongoose from "mongoose";
  */
 const LeadSchema = new mongoose.Schema(
   {
-    callId: { type: String, index: true },
-    agentKey: { type: String, index: true }, // which demo agent
-    language: String, // en | hi | mr
+    callId: { type: String, required:true, maxlength:128, index: true },
+    agentKey: { type: String, required:true, match:/^[a-z][a-z0-9_-]{0,63}$/, index: true }, // which demo agent
+    language: {type:String,enum:['en','hi','mr']}, // en | hi | mr
 
-    name: String,
-    company: String,
-    email: String,
-    phone: String,
+    name: {type:String,maxlength:160},
+    company: {type:String,maxlength:160},
+    email: {type:String,maxlength:254},
+    phone: {type:String,maxlength:40},
 
     // Qualification / interest
     interest: String, // what they want (service / need)
-    notes: String,
+    notes: {type:String,maxlength:2000},
 
     status: {
       type: String,
@@ -25,14 +25,16 @@ const LeadSchema = new mongoose.Schema(
       default: "new",
     },
 
-    summary: String,
-    transcript: String,
-    recordingUrl: String,
-    durationSeconds: Number,
+    summary: {type:String,maxlength:4000},
+    transcript: {type:String,maxlength:20000,select:false},
+    recordingUrl: {type:String,maxlength:2048,select:false},
+    durationSeconds: {type:Number,min:0,max:86400},
     endedReason: String,
     source: { type: String, default: "web" },
   },
-  { timestamps: true }
+  { timestamps: true, bufferCommands:false,autoIndex:false,autoCreate:false }
 );
+
+LeadSchema.index({agentKey:1,callId:1},{unique:true,name:'agent_call_unique'});
 
 export const Lead = mongoose.models.Lead || mongoose.model("Lead", LeadSchema);
