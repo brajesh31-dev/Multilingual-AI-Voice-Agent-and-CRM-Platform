@@ -8,7 +8,7 @@ A multilingual voice-agent and customer workflow project targeting agent configu
 
 ## Current development scope
 
-The supplied archive was reviewed privately. It includes a React/Vite frontend, Express backend, MongoDB models, eight industry personas, multilingual voice configuration and optional calendar integration. The owner has explicitly authorized modification and public redistribution under MIT. The original files are not yet integrated into this repository; see [licensing](docs/LICENSING.md). This repository currently contains newly developed implementation foundations; it does not claim to be the original application or a deployed live voice service.
+The supplied archive was reviewed privately. It includes a React/Vite frontend, Express backend, MongoDB models, eight industry personas, multilingual voice configuration and optional calendar integration. The owner has explicitly authorized modification and public redistribution under MIT. Integration of the authorized original application has started with the Vite configuration, React entry point and multilingual voice configuration; the remaining application files are not yet integrated; see [licensing](docs/LICENSING.md). This repository currently contains newly developed implementation foundations; it does not claim to be the original application or a deployed live voice service.
 
 The intended public demonstration will use fictional records, no provider credentials, no live outbound calls and no real appointment creation. Authorized live integrations require explicit setup, authentication and verified booking behavior. The authorized source will be integrated after sensitive configuration and publication boundaries are reviewed.
 
