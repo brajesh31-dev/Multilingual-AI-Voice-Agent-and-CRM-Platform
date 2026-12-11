@@ -35,8 +35,8 @@ export default function CRM({crm}){
     setNotice("Fictional JSON export prepared.");
   }
   return <section className="crm wrap" data-revision={version}>
-    <h2>CRM &amp; sales pipeline</h2><p className="sub">Fictional browser-only workspace. No customer records, provider calls, credentials or real bookings. Changes stay in this browser tab until reload.</p>
-    <div className="kpis"><div className="kpi"><span data-testid="lead-count">{stats.leads}</span><label>Sample leads</label></div><div className="kpi"><span data-testid="booking-count">{stats.confirmed}</span><label>Simulated bookings</label></div><div className="kpi"><span>{stats.conversion}%</span><label>Sample conversion</label></div></div>
+    <h1>CRM &amp; sales pipeline</h1><p className="sub">Fictional browser-only workspace. No customer records, provider calls, credentials or real bookings. Changes stay in this browser tab until reload.</p>
+    <div className="kpis"><div className="kpi"><span data-testid="lead-count">{stats.leads}</span><span className="kpi-label">Sample leads</span></div><div className="kpi"><span data-testid="booking-count">{stats.confirmed}</span><span className="kpi-label">Simulated bookings</span></div><div className="kpi"><span>{stats.conversion}%</span><span className="kpi-label">Sample conversion</span></div></div>
     <div className="crm-tools">
       <label>New lead agent<select aria-label="New lead agent" value={agentKey} onChange={e=>{setAgent(e.target.value);setService(catalog.find(a=>a.key===e.target.value).services[0].key);}}>{catalog.map(a=><option key={a.key} value={a.key}>{a.brand}</option>)}</select></label>
       <label>Service<select aria-label="Service" value={serviceKey} onChange={e=>setService(e.target.value)}>{catalog.find(a=>a.key===agentKey).services.map(s=><option key={s.key} value={s.key}>{s.name}</option>)}</select></label>
@@ -49,8 +49,8 @@ export default function CRM({crm}){
       <label>Sort leads<select value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Newest first</option><option value="name">Name</option></select></label>
     </div>
     <p role="status">{notice}</p>
-    <div className="tabs"><button className={tab==="pipeline"?"on":""} onClick={()=>setTab("pipeline")}>Pipeline</button><button className={tab==="appointments"?"on":""} onClick={()=>setTab("appointments")}>Appointments</button></div>
-    {tab==="pipeline"?<div className="pipeline">{STAGES.map(stage=><section key={stage} className="pipeline-stage" aria-label={label[stage]}><h3>{label[stage]} ({leads.filter(l=>l.status===stage).length})</h3>{leads.filter(l=>l.status===stage).map(l=><article key={l.id} className="pipeline-lead" data-testid={l.id}>
+    <div className="tabs"><button aria-pressed={tab==="pipeline"} className={tab==="pipeline"?"on":""} onClick={()=>setTab("pipeline")}>Pipeline</button><button aria-pressed={tab==="appointments"} className={tab==="appointments"?"on":""} onClick={()=>setTab("appointments")}>Appointments</button></div>
+    {tab==="pipeline"?<div className="pipeline">{STAGES.map(stage=><section key={stage} className="pipeline-stage" aria-label={label[stage]}><h2>{label[stage]} ({leads.filter(l=>l.status===stage).length})</h2>{leads.filter(l=>l.status===stage).map(l=><article key={l.id} className="pipeline-lead" data-testid={l.id}>
       <strong>{l.name}</strong><p>{catalog.find(a=>a.key===l.agentKey)?.brand} · {l.interest}</p>
       {next[stage].length>0&&<label>Move to<select aria-label={"Move "+l.name} value="" onChange={e=>run(()=>crm.update(l.id,{status:e.target.value,revision:l.revision}),"Lead stage updated.")}><option value="" disabled>Choose stage</option>{next[stage].map(s=><option key={s} value={s}>{label[s]}</option>)}</select></label>}
       {stage==="qualified"&&<button className="btn" onClick={()=>choose(l)}>Schedule simulation</button>}
