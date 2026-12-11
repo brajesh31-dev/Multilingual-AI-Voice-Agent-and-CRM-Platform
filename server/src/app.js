@@ -4,10 +4,13 @@ import helmet from "helmet";
 import { readRuntime } from "./config/runtime.js";
 import { requestContext, notFound, errorHandler } from "./middleware/http.js";
 import { createOfflineRouter } from "./routes/offline.js";
+import { readAccess } from "./config/access.js";
+import { createFixtureRouter } from "./routes/fixtures.js";
 
 /** Build the HTTP application without opening sockets or connecting to services. */
-export function createApp(env = process.env) {
+export function createApp(env = process.env, {fixtureBudget} = {}) {
   const config = readRuntime(env);
+  const access = readAccess(env);
   const app = express();
   app.set("trust proxy", false);
   app.disable("x-powered-by");
@@ -30,6 +33,7 @@ export function createApp(env = process.env) {
   app.get("/api/ready",(req,res)=>res.status(503).json({
     ready:false,mode:config.mode,reason:"live_integrations_disabled",requestId:req.requestId
   }));
+  if (access.enabled) app.use("/api",createFixtureRouter(access,fixtureBudget));
   app.use("/api",createOfflineRouter());
   app.use(notFound);
   app.use(errorHandler);
