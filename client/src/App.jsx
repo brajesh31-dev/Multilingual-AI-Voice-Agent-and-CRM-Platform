@@ -1,5 +1,5 @@
-import {useEffect,useState} from "react";
-import {AnimatePresence,MotionConfig} from "framer-motion";
+import {useEffect,useRef,useState,useCallback} from "react";
+import {MotionConfig,useReducedMotion} from "framer-motion";
 import {Cpu} from "lucide-react";
 import IntroAnimation from "./components/IntroAnimation.jsx";
 import AgentGallery from "./components/AgentGallery.jsx";
@@ -16,11 +16,15 @@ function readRoute(){const raw=window.location.hash.slice(1);const id=({integrat
 export default function App(){
  const [workspace]=useState(()=>{const crm=createCRM({agents:AGENTS,appointments:createFixtureAppointments()});return {crm,simulation:createSimulation({crm,agents:AGENTS})};});
  const [view,setView]=useState(readRoute),[showIntro,setShowIntro]=useState(false);
+ const mainRef=useRef(null),introRef=useRef(null),introTrigger=useRef(null),routeChanged=useRef(false);
+ const reduced=useReducedMotion();
+ const closeIntro=useCallback(()=>setShowIntro(false),[]);
+ useEffect(()=>{if(!showIntro)return;const d=introRef.current;d.showModal();d.querySelector("button")?.focus();return ()=>{if(d.open)d.close();introTrigger.current?.focus();};},[showIntro]);
  useEffect(()=>{
-  const sync=()=>{const id=readRoute();setView(id);window.scrollTo(0,0);};
+  const sync=()=>{const id=readRoute();routeChanged.current=true;setView(id);window.scrollTo(0,0);};
   window.addEventListener("hashchange",sync);return ()=>window.removeEventListener("hashchange",sync);
  },[]);
- useEffect(()=>{document.title=PAGES.find(([key])=>key===view)[1]+" | VoxNexus AI";},[view]);
+ useEffect(()=>{document.title=PAGES.find(([key])=>key===view)[1]+" | VoxNexus AI";if(routeChanged.current){mainRef.current?.focus({preventScroll:true});routeChanged.current=false;}},[view]);
  function navigate(id){if(PAGES.some(([key])=>key===id))window.location.hash=id;}
  let page;
  switch(view){
@@ -32,12 +36,13 @@ export default function App(){
   case "prompts":page=<PromptStudio/>;break;
   case "privacy":page=<><Privacy navigate={navigate}/><IntegrationStatus/></>;break;
   case "guide":page=<Guide navigate={navigate}/>;break;
-  default:page=<><Overview {...workspace} navigate={navigate}/><div className="wrap intro-replay"><button className="btn" onClick={()=>setShowIntro(true)}>Play studio intro</button></div></>;
+  default:page=<><Overview {...workspace} navigate={navigate}/><div className="wrap intro-replay"><button ref={introTrigger} className="btn" onClick={()=>setShowIntro(true)}>{reduced?"Read studio introduction":"Play studio intro"}</button></div></>;
  }
  return <MotionConfig reducedMotion="user"><div className="app">
-  <AnimatePresence>{showIntro&&<IntroAnimation key="intro" onDone={()=>setShowIntro(false)}/>}</AnimatePresence>
+  <button className="skip-link" onClick={()=>mainRef.current?.focus()}>Skip to main content</button>
+  {showIntro&&<dialog ref={introRef} className={reduced?"intro-dialog intro-static":"intro-dialog"} aria-label="Studio introduction" onCancel={e=>{e.preventDefault();closeIntro();}}>{reduced?<><h2>VoxNexus AI</h2><p>Explore eight fictional agents, 32 services and three languages. No audio or external integrations.</p><button className="btn" onClick={closeIntro}>Close introduction</button></>:<IntroAnimation onDone={closeIntro}/>}</dialog>}
   <header className="topbar"><div className="wrap topbar__in workspace-nav"><a className="brand" href="#home"><span className="brand__mark"><Cpu size={16}/></span>VoxNexus<span className="brand__ai">AI</span></a><nav className="nav" aria-label="Workspace navigation">{PAGES.map(([id,label])=><a key={id} href={"#"+id} className={view===id?"on":""} aria-current={view===id?"page":undefined}>{label}</a>)}</nav></div></header>
-  <main id="main-content">{page}</main>
+  <main id="main-content" ref={mainRef} tabIndex={-1}>{page}</main>
   <footer><div className="wrap footer__in"><span>VoxNexus AI · Fictional demonstration · Brajesh Kumar</span><span>EN · हिंदी · मराठी</span><a href="#privacy">Privacy &amp; integrations</a></div></footer>
  </div></MotionConfig>;
 }
