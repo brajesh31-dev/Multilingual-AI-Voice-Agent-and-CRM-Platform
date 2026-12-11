@@ -28,3 +28,7 @@ The origin allowlist is not authentication. Phase 8 must add actual operator aut
 ## Verification
 
 Run npm ci separately in client and server, npm test from root, npm run build, npm run check:integration, and node --test scripts/check-backend.mjs. GitHub CI repeats these checks without credentials. Do not run provisioning or OAuth utilities. Original business claims, prompts and provider integrations still need their respective review phases.
+
+## Verified Phase 6 result
+
+[Full-stack CI run 48874086707](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48874086707) succeeded at implementation commit `9da54891c298d899fbaaa30d84e80a917ae4d70e`: 11 foundation tests and 7 backend tests passed, both locked dependency installations passed, Vite built successfully, backend syntax checks passed, and the loopback catalog retained 8 agents, 32 services and 3 greeting languages without provider identifiers. Restricted-path inspection passed. No real database or voice/calendar operation was executed. Later documentation-only revisions do not change this verified implementation. Database persistence, concurrency and real booking reliability remain Phase 7 work.
