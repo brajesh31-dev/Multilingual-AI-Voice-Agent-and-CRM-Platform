@@ -215,3 +215,7 @@ footer { border-top: 1px solid var(--line); }
 @media(max-width:560px){.pipeline{grid-template-columns:1fr;overflow:visible}.crm-tools{align-items:stretch;flex-direction:column}.crm .kpi{padding:12px}}
 
 .analytic-bar{margin:12px 0}.analytic-bar>div{display:flex;justify-content:space-between;gap:8px;font-size:13px}.analytic-bar progress{width:100%;height:12px;accent-color:var(--accent)}
+
+/* Keep the expanded navigation and analytics cards within narrow viewports. */
+.crm.wrap{padding-inline:28px}.crm-tools label,.pipeline-lead,.crm-appointments>*{min-width:0}.crm-tools select,.crm-tools input,.pipeline-lead select{min-width:0;width:100%}.analytic-bar>div{overflow-wrap:anywhere}.crm .kpi{min-width:0;flex:1 1 120px;overflow-wrap:anywhere}.crm-appointments{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+@media(max-width:560px){.crm.wrap{padding-inline:18px}.topbar__in{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding-block:10px}.nav{flex-wrap:wrap;max-width:100%}.nav button{padding-inline:10px}.footer__in{flex-wrap:wrap;gap:8px;padding-inline:18px}.crm-tools>*{max-width:100%}}
