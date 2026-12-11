@@ -16,14 +16,14 @@ try{
   const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900},reducedMotion:"reduce"});
   const external=[],errors=[];
   await context.route("**/*",route=>{const url=route.request().url();if(url.startsWith(origin+"/")&&!url.includes("/api/"))return route.continue();external.push(url);return route.abort();});
-  await context.addInitScript(()=>{sessionStorage.setItem("tc_intro_seen","1");Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>{throw Error("Microphone requested");}});});
+  await context.addInitScript(()=>{window.__mediaRequests=0;Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>{window.__mediaRequests++;throw Error("Microphone requested");}});if(window.speechSynthesis)Object.defineProperty(window.speechSynthesis,"speak",{value:()=>{window.__mediaRequests++;throw Error("Speech synthesis requested");}});});
   const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
   await page.goto(origin);await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
   const nav=page.getByRole("navigation",{name:"Workspace navigation"});
-  for(const [label,heading] of [["Services","Service catalog"],["Calendar","Appointment calendar"],["Prompt studio","Prompt studio"],["Integrations","Integrations & privacy"],["Guide","Workspace guide"],["Agent studio","Fictional demo agents"]]){
+  for(const [label,heading] of [["Services","Service catalog"],["Calendar","Fictional appointment calendar"],["Prompt studio","Prompt studio"],["Privacy","Privacy & integration boundaries"],["Guide","Project guide"],["Agent studio","Fictional demo agents"]]){
     await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();
   }
-  await page.goBack();await page.getByRole("heading",{name:"Workspace guide"}).waitFor();await page.goForward();await page.getByRole("heading",{name:"Fictional demo agents"}).waitFor();
+  await page.goBack();await page.getByRole("heading",{name:"Project guide"}).waitFor();await page.goForward();await page.getByRole("heading",{name:"Fictional demo agents"}).waitFor();
   await nav.getByRole("link",{name:"CRM",exact:true}).click();
   await page.getByRole("heading",{name:"CRM & sales pipeline"}).waitFor();
   assert.equal(await page.getByTestId("lead-count").innerText(),"8");
@@ -64,7 +64,7 @@ try{
   assert.equal(await page.getByTestId("scenario-count").innerText(),"3");
   assert.equal(await page.getByTestId("scenario-booked-rate").innerText(),"33%");
   assert.equal(await page.getByTestId("analytics-active-bookings").innerText(),"1");
-  await nav.getByRole("link",{name:"Calendar",exact:true}).click();await page.getByRole("heading",{name:"Appointment calendar"}).waitFor();assert.equal(await page.getByLabel("Calendar records").locator("article").count(),2);
+  await nav.getByRole("link",{name:"Calendar",exact:true}).click();await page.getByRole("heading",{name:"Fictional appointment calendar"}).waitFor();assert.equal(await page.getByTestId("calendar-count").innerText(),"2 sample events");
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();await page.getByTestId("scenario-count").waitFor();
   await page.getByLabel("Analytics language").selectOption("hi");
   assert.equal(await page.getByTestId("scenario-count").innerText(),"1");
@@ -73,43 +73,44 @@ try{
   assert.equal(await page.getByTestId("booking-count").innerText(),"1");
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();
   assert.equal(await page.getByTestId("scenario-count").innerText(),"3");
-  await page.getByRole("button",{name:"Catalog",exact:true}).click();
+  await nav.getByRole("link",{name:"Services",exact:true}).click();
   await page.getByRole("heading",{name:"Service catalog",exact:true}).waitFor();
   assert.equal(await page.locator(".service-list li").count(),32);
   await page.getByLabel("Catalog industry").selectOption("healthcare");
   assert.equal(await page.locator(".service-list li").count(),4);
-  await page.getByRole("button",{name:"Calendar",exact:true}).click();
+  await nav.getByRole("link",{name:"Calendar",exact:true}).click();
   assert.equal(await page.getByTestId("calendar-count").innerText(),"2 sample events");
   await page.getByLabel("Calendar status").selectOption("confirmed");
   assert.equal(await page.getByTestId("calendar-count").innerText(),"1 sample events");
-  await page.getByRole("button",{name:"Guide",exact:true}).click();
+  await nav.getByRole("link",{name:"Guide",exact:true}).click();
   await page.getByRole("heading",{name:"Project guide"}).waitFor();
   await page.getByRole("button",{name:"Open Privacy and boundaries"}).click();
   await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
   assert.equal(new URL(page.url()).hash,"#privacy");
-  await page.goBack();
-  await page.getByRole("heading",{name:"Project guide"}).waitFor();
-  await page.getByRole("button",{name:"Demos",exact:true}).click();
+  await page.goBack();await page.getByRole("heading",{name:"Project guide"}).waitFor();
+  await nav.getByRole("link",{name:"Prompt studio",exact:true}).click();
+  await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
+  assert.equal(await page.locator(".prompt-detail").count(),8);
+  await page.locator(".prompt-detail summary").first().click();
+  assert.ok((await page.locator(".prompt-detail pre").first().innerText()).includes("No real booking"));
+  await nav.getByRole("link",{name:"Agent studio",exact:true}).click();
   await page.locator(".grid .card").first().click();
   await page.getByRole("dialog").getByRole("button",{name:"Start simulation"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"हिंदी",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Sample turn"}).click();
   assert.ok((await page.getByRole("log",{name:"Fictional transcript"}).innerText()).includes("उदाहरण"));
   assert.equal(await page.getByRole("button",{name:"Play reply locally"}).count(),0);
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await page.keyboard.press("Escape");await page.getByRole("dialog").waitFor({state:"hidden"});
   await page.setViewportSize({width:390,height:844});
-  for(const name of ["Catalog","Calendar","Guide","Privacy","CRM","Analytics","Demos"]){
-    await page.getByRole("button",{name,exact:true}).click();
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile overflow in "+name);
-  }
-  await page.goto(origin+"/#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Unexpected mobile page overflow");
-  for(const [label,heading] of [["Overview","Intelligent conversations. Connected workflows."],["Services","Service catalog"],["Calendar","Appointment calendar"],["Prompt studio","Prompt studio"],["Integrations","Integrations & privacy"],["Guide","Workspace guide"],["Agent studio","Fictional demo agents"]]){
-    await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile overflow on "+label);
+  for(const [label,heading] of [["Overview","Intelligent conversations. Connected workflows."],["Services","Service catalog"],["Calendar","Fictional appointment calendar"],["Prompt studio","Prompt studio"],["Privacy","Privacy & integration boundaries"],["Guide","Project guide"],["CRM","CRM & sales pipeline"],["Analytics","Analytics & conversation simulation"],["Agent studio","Fictional demo agents"]]){
+    await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile overflow on "+label);
   }
   await page.goto(origin+"/#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
+  await page.goto(origin+"/#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
+  await page.goto(origin+"/#unknown");await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__mediaRequests),0);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log("PASS browser CRM: actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all seven views, text-only dialog, hash navigation, mobile width, no API or external requests.");
+  console.log("PASS browser CRM: actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all nine views, catalog/calendar filters, prompt inspection, text-only dialog, hash navigation, mobile width, no API or external requests.");
   await context.close();
 }finally{await browser?.close();server.kill();await once(server,"exit").catch(()=>{});}
