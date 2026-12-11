@@ -16,7 +16,7 @@ Each update should distinguish verified completion, implementation in progress, 
 | 10 | Multilingual voice integration | Complete for offline voice-session and mocked local playback scope: 24 agent-language combinations, explicit switching, bounded transcripts, playback fallback and lifecycle; 8 tests passed (48881646265) |
 | 11 | Appointment engine | Complete for fictional appointment and disposable database scope: IST scheduling, confirmed booking, atomic rescheduling/cancellation, history, calendar projection and protected local HTTP API; 6 additional tests passed (48884331015, 48884331036) |
 | 12 | CRM and sales pipeline | Complete for fictional CRM scope: shared pipeline/appointment model, role-protected API, local JSON export, Chromium static entry and lifecycle verified; 56 Node tests plus browser scenario passed (48891042886, 48891042869) |
-| 13 | Analytics and conversation simulation | Next phase: aggregate fictional outcomes and connect deterministic conversation scenarios |
+| 13 | Analytics and conversation simulation | In verification: four multilingual scenarios, shared CRM state, filtered analytics and browser journey implemented; mobile layout correction under verification |
 | 14 | Website development | Pending |
 | 15 | UI/UX, responsiveness and accessibility | Pending |
 | 16 | Premium README and banner | Partial: introductory README committed |
