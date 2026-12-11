@@ -12,8 +12,8 @@ Each update should distinguish verified completion, implementation in progress, 
 | 06 | Backend architecture and refactoring | Complete for offline architecture scope: configuration, app factory, middleware, route boundaries and lifecycle; 18 tests and full-stack CI passed (48874086707) |
 | 07 | Database schema and booking reliability | Complete for disposable database scope: schema and index validation, atomic occupancy, retry/cancellation, outage recovery; 7 MongoDB tests passed (48876513913) |
 | 08 | Authentication and authorization | Complete for local fictional-data scope: role-protected HTTP routes, distinct webhook credential, bounded request budgets; 7 access tests passed (48878850166) |
-| 09 | AI agents and prompt enhancements | Next phase: multilingual AI disclosure defined; agent prompts, factual claims and booking behavior review pending |
-| 10 | Multilingual voice integration | Pending |
+| 09 | AI agents and prompt enhancements | Complete for deterministic fictional agent policy scope: 8 personas, 32 services, 24 disclosures, frozen catalog, consent and simulated confirmation rules; 6 tests passed (48880380595) |
+| 10 | Multilingual voice integration | Next phase: offline language behavior and voice adapter verification; live provider calls remain disabled |
 | 11 | Appointment engine | Partial: interval/duration validation; durable reservation and calendar synchronization pending |
 | 12 | CRM and sales pipeline | Pending |
 | 13 | Analytics and conversation simulation | Pending |
@@ -25,9 +25,9 @@ Each update should distinguish verified completion, implementation in progress, 
 | 19 | Personal branding and SEO | Partial: maintainer and repository identity; site metadata pending |
 | 20 | GitHub About, topics and homepage | Pending |
 | 21 | CI/CD and security auditing | Partial: foundation CI passed; full security workflows pending |
-| 22 | Unit, integration and browser testing | Partial: 25 foundation/backend/access and 7 disposable MongoDB tests passed (48878850166, 48878850121); browser and broader security tests pending |
+| 22 | Unit, integration and browser testing | Partial: 31 foundation/backend/access/agent and 7 disposable MongoDB tests passed (48880380595, 48880380592); browser and broader security tests pending |
 | 23 | GitHub Pages deployment and live checks | Pending |
 | 24 | Pull requests and branch cleanup | Pending final verification |
 | 25 | Final verification and release | Pending |
 
-Phases 01–05 are complete for the documented source integration scope. Phase 06 passed its implementation verification. Phase 07 passed its implementation verification in a disposable MongoDB database. Phase 08 passed local fictional-data authorization verification. Next gate: Phase 09, agent prompts and safeguards. Live credentials and original sensitive routes remain disabled; production authentication and provider verification remain deployment gates. Latest documentation-only revisions require their normal CI checks. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
+Phases 01–05 are complete for the documented source integration scope. Phase 06 passed its implementation verification. Phase 07 passed its implementation verification in a disposable MongoDB database. Phase 08 passed local fictional-data authorization verification. Phase 09 passed deterministic fictional-agent policy verification. Next gate: Phase 10, multilingual voice integration and language behavior within offline scope; no live provider activation. Live credentials and original sensitive routes remain disabled; production authentication and provider verification remain deployment gates. Latest documentation-only revisions require their normal CI checks. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
