@@ -1,0 +1,15 @@
+# VoxNexus identity
+
+| Field | Value |
+| --- | --- |
+| Product | VoxNexus AI |
+| Tagline | Intelligent conversations. Connected workflows. |
+| Maintainer | Brajesh Kumar |
+| GitHub | brajesh31-dev |
+| Branding handle | brajesh31 |
+| Portfolio | https://brajesh31.com/ |
+| New software license | MIT, copyright 2026 Brajesh Kumar |
+
+The public identity module, package metadata, README and license agree. Fictional industry personas are separate from the maintainer. A private review copy of the supplied archive was prepared, retaining all 40 original file paths relative to its root, editing 16 files and adding a private rights notice. Its package and lockfile JSON parses successfully, legacy product placeholders are absent from the edited content outside the preserved copyright notice, and the original hardcoded assistant ID map is empty. The review copy was not committed or deployed. No runtime build or live integration has been verified. The original archive was not altered.
+
+The branding work is complete for the current private review and independently authored public foundation. Public integration of the original code is a separate phase and requires redistribution permission. The MIT license does not replace original rights. Future website branding will use the centralized identity, and real business claims and credentials must be separately verified.
