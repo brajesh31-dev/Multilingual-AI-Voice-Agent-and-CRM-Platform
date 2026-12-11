@@ -14,8 +14,8 @@ Each update should distinguish verified completion, implementation in progress, 
 | 08 | Authentication and authorization | Complete for local fictional-data scope: role-protected HTTP routes, distinct webhook credential, bounded request budgets; 7 access tests passed (48878850166) |
 | 09 | AI agents and prompt enhancements | Complete for deterministic fictional agent policy scope: 8 personas, 32 services, 24 disclosures, frozen catalog, consent and simulated confirmation rules; 6 tests passed (48880380595) |
 | 10 | Multilingual voice integration | Complete for offline voice-session and mocked local playback scope: 24 agent-language combinations, explicit switching, bounded transcripts, playback fallback and lifecycle; 8 tests passed (48881646265) |
-| 11 | Appointment engine | Next phase: atomic disposable reservations already verified; business-hour validation, appointment workflow and simulated calendar synchronization pending |
-| 12 | CRM and sales pipeline | Pending |
+| 11 | Appointment engine | Complete for fictional appointment and disposable database scope: IST scheduling, confirmed booking, atomic rescheduling/cancellation, history, calendar projection and protected local HTTP API; 6 additional tests passed (48884331015, 48884331036) |
+| 12 | CRM and sales pipeline | Next phase: unify fictional appointment and CRM stores, lifecycle and pipeline management |
 | 13 | Analytics and conversation simulation | Pending |
 | 14 | Website development | Pending |
 | 15 | UI/UX, responsiveness and accessibility | Pending |
@@ -25,9 +25,9 @@ Each update should distinguish verified completion, implementation in progress, 
 | 19 | Personal branding and SEO | Partial: maintainer and repository identity; site metadata pending |
 | 20 | GitHub About, topics and homepage | Pending |
 | 21 | CI/CD and security auditing | Partial: foundation CI passed; full security workflows pending |
-| 22 | Unit, integration and browser testing | Partial: 39 foundation/backend/access/agent/voice and 7 disposable MongoDB tests passed (48881646265, 48881646146); browser and broader security tests pending |
+| 22 | Unit, integration and browser testing | Partial: 40 foundation/backend/access/agent/voice and 12 disposable MongoDB tests passed (48884331015, 48884331036); browser and broader security tests pending |
 | 23 | GitHub Pages deployment and live checks | Pending |
 | 24 | Pull requests and branch cleanup | Pending final verification |
 | 25 | Final verification and release | Pending |
 
-Phases 01–05 are complete for the documented source integration scope. Phase 06 passed its implementation verification. Phase 07 passed its implementation verification in a disposable MongoDB database. Phase 08 passed local fictional-data authorization verification. Phase 09 passed deterministic fictional-agent policy verification. Phase 10 passed offline session and mocked local speech adapter verification. Next gate: Phase 11, appointment engine and simulated calendar workflow. No real microphone, speech recognition or provider activation is verified. Live credentials and original sensitive routes remain disabled; production authentication and provider verification remain deployment gates. Latest documentation-only revisions require their normal CI checks. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
+Phases 01–05 are complete for the documented source integration scope. Phase 06 passed its implementation verification. Phase 07 passed its implementation verification in a disposable MongoDB database. Phase 08 passed local fictional-data authorization verification. Phase 09 passed deterministic fictional-agent policy verification. Phase 10 passed offline session and mocked local speech adapter verification. Phase 11 passed fictional appointment and disposable MongoDB workflow verification. Next gate: Phase 12, CRM and sales pipeline; integrate the fictional appointment store with CRM records. No real microphone, speech recognition or provider activation is verified. Live credentials and original sensitive routes remain disabled; production authentication and provider verification remain deployment gates. Latest documentation-only revisions require their normal CI checks. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
