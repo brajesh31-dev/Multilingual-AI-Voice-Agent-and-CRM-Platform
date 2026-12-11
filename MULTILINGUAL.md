@@ -28,3 +28,7 @@ Original Vapi, Azure, Deepgram, Groq and ElevenLabs references are retained as i
 ## Verification
 
 Run node --test scripts/check-voice.mjs. The tests cover all 24 agent/language combinations, explicit language switching, immutable bounded transcripts, session lifecycle, invalid configuration, mocked local voice selection, cancellation, missing voice fallback and errors. Full-stack and disposable MongoDB CI remain required. Browser and physical device audio verification are distinct from mocked adapter verification.
+
+## Verified implementation result
+
+At implementation commit `ff7171ecea4f1d8effd7ac0fda80e61641755a2b`, [full-stack CI 48881646265](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48881646265) and [MongoDB CI 48881646146](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48881646146) passed. Eight new voice tests and all 38 previous tests passed (46 total). The original React production build, server syntax and catalog smoke checks passed. This completes the scoped offline voice-session and mocked local playback adapter milestone. Browser end-to-end checks, physical audio, microphone capture and live provider compatibility are not verified.
