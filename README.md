@@ -8,9 +8,9 @@ A multilingual voice-agent and customer workflow project targeting agent configu
 
 ## Current development scope
 
-The supplied archive was reviewed privately. It includes a React/Vite frontend, Express backend, MongoDB models, eight industry personas, multilingual voice configuration and optional calendar integration. The owner has explicitly authorized modification and public redistribution under MIT. Integration of the authorized original application has started with the Vite configuration, React entry point and multilingual voice configuration; the remaining application files are not yet integrated; see [licensing](docs/LICENSING.md). This repository currently contains newly developed implementation foundations; it does not claim to be the original application or a deployed live voice service.
+The supplied archive was reviewed privately. It includes a React/Vite frontend, Express backend, MongoDB models, eight industry personas, multilingual voice configuration and optional calendar integration. The owner has explicitly authorized modification and public redistribution under MIT. The authorized React frontend and Express backend source, including the original agent catalog, CRM, booking services and MongoDB models, have been integrated. Exact dependency-lock restoration and build verification are the remaining Phase 5 checks. See [source integration](docs/SOURCE-INTEGRATION.md) and [licensing](docs/LICENSING.md). The application is not yet a deployed live voice service.
 
-The intended public demonstration will use fictional records, no provider credentials, no live outbound calls and no real appointment creation. Authorized live integrations require explicit setup, authentication and verified booking behavior. The authorized source will be integrated after sensitive configuration and publication boundaries are reviewed.
+The intended public demonstration will use fictional records, no provider credentials, no live outbound calls and no real appointment creation. Authorized live integrations require explicit setup, authentication and verified booking behavior. Do not expose the imported backend publicly or use real credentials until authentication, booking reliability and privacy controls are verified.
 
 ## Development
 
@@ -20,7 +20,7 @@ Use Node.js 22 or later within the supported release line.
 npm test
 ```
 
-No external API credentials are required for foundation tests.
+No external API credentials are required for foundation tests. The full-stack integration workflow separately verifies the original dependency locks, frontend build and credential-free loopback health/catalog checks.
 
 ## Documentation
 
