@@ -1,13 +1,13 @@
 import { Router } from "express";
 import {createFixtureAppointments} from "../services/fixtureAppointments.js";
+import {createCRM} from "../../../src/crm.js";
+import {AGENTS} from "../data/agents.js";
 import { requireRole, requireWebhook, requestBudget, deny } from "../middleware/access.js";
 
 /** Process-local fictional records only. No imported legacy handler, DB, or external API. */
 export function createFixtureRouter(config,{limit=120,windowMs=60000,clock}={}){
   const router=Router();
-  const appointments=createFixtureAppointments();
-  const leads=[{id:"lead-fixture-01",agentKey:"voxnexus",name:"Fictional prospect",status:"new"}];
-  const bookings=[{id:"booking-fixture-01",agentKey:"voxnexus",status:"confirmed"}];
+  const crm=createCRM({appointments:createFixtureAppointments(),agents:AGENTS});
   const readers=requireRole(config,["viewer","operator","admin"]);
   const writers=requireRole(config,["operator","admin"]);
   const admins=requireRole(config,["admin"]);
@@ -21,8 +21,8 @@ export function createFixtureRouter(config,{limit=120,windowMs=60000,clock}={}){
       if(!req.body||Array.isArray(req.body)||Object.keys(req.body).some(k=>!fields.includes(k)))return deny(req,res,400,"unexpected_fields");
       try{return send(res,fn(req.body));}
       catch(e){
-        const conflict=["slot_conflict","idempotency_conflict","stale_revision","appointment_not_editable"];
-        const known=["confirmation_required","invalid_identity","outside_business_hours","unknown_service","invalid_search_window"];
+        const conflict=["slot_conflict","idempotency_conflict","stale_revision","appointment_not_editable","invalid_transition"];
+        const known=["confirmation_required","invalid_identity","outside_business_hours","unknown_service","invalid_search_window","invalid_lead_service"];
         if(conflict.includes(e.message))return deny(req,res,409,e.message);
         if(e.message==="not_found")return deny(req,res,404,"not_found");
         if(e.message==="fixture_capacity")return deny(req,res,503,"fixture_capacity");
@@ -30,29 +30,19 @@ export function createFixtureRouter(config,{limit=120,windowMs=60000,clock}={}){
       }
     };
   }
-  router.get("/appointments",readers,(_req,res)=>send(res,appointments.list()));
-  router.post("/appointments/availability",readers,operation(["agentKey","serviceKey","from","to","limit"],appointments.availability));
-  router.post("/appointments",writers,operation(["agentKey","serviceKey","requestKey","startDateTime","endDateTime","language","explicitConfirmation"],appointments.book));
-  router.patch("/appointments/reschedule",writers,operation(["agentKey","requestKey","revision","startDateTime","endDateTime","explicitConfirmation"],appointments.reschedule));
-  router.patch("/appointments/cancel",admins,operation(["agentKey","requestKey","revision","explicitConfirmation"],appointments.cancel));
-  router.get("/leads",readers,(_req,res)=>send(res,leads));
-  router.get("/bookings",readers,(_req,res)=>send(res,bookings));
-  router.get("/stats",readers,(_req,res)=>send(res,{leads:leads.length,confirmed:bookings.filter(b=>b.status==="confirmed").length}));
+  router.get("/appointments",readers,(_req,res)=>send(res,crm.bookings()));
+  router.post("/appointments/availability",readers,operation(["agentKey","serviceKey","from","to","limit"],crm.availability));
+  router.post("/appointments",writers,operation(["agentKey","serviceKey","requestKey","startDateTime","endDateTime","language","explicitConfirmation","leadId"],crm.book));
+  router.patch("/appointments/reschedule",writers,operation(["agentKey","requestKey","revision","startDateTime","endDateTime","explicitConfirmation"],crm.reschedule));
+  router.patch("/appointments/cancel",admins,operation(["agentKey","requestKey","revision","explicitConfirmation"],crm.cancel));
+  router.get("/leads",readers,(_req,res)=>send(res,crm.list()));
+  router.post("/leads",writers,operation(["agentKey","serviceKey"],crm.create));
+  router.get("/bookings",readers,(_req,res)=>send(res,crm.bookings()));
+  router.get("/stats",readers,(_req,res)=>send(res,crm.stats()));
   router.get("/access",admins,(req,res)=>send(res,{role:req.localRole,policy:"local_fixture_only"}));
-  router.patch("/leads/:id",writers,(req,res)=>{
-    const body=req.body;
-    if(!body||Object.keys(body).length!==1||!["new","qualified","callback","not_fit"].includes(body.status))
-      return deny(req,res,400,"invalid_status");
-    const lead=leads.find(x=>x.id===req.params.id);
-    if(!lead)return deny(req,res,404,"not_found");
-    lead.status=body.status;return send(res,lead);
-  });
-  router.patch("/bookings/:id/cancel",admins,(req,res)=>{
-    if(req.body&&Object.keys(req.body).length)return deny(req,res,400,"unexpected_fields");
-    const booking=bookings.find(x=>x.id===req.params.id);
-    if(!booking)return deny(req,res,404,"not_found");
-    booking.status="cancelled";return send(res,booking);
-  });
+  router.get("/leads/export",admins,(_req,res)=>send(res,crm.export()));
+  router.patch("/leads/:id",writers,(req,res)=>operation(["status","revision"],body=>crm.update(req.params.id,body))(req,res));
+  // Use the unified appointment cancellation endpoint; no separate booking write path.
   router.post("/vapi/webhook",requireWebhook(config),(req,res)=>{
     // This is a dedicated local fixture protocol, not a Vapi integration.
     if(req.body?.fixture!==true||req.body?.message?.type!=="fixture-ping"||
