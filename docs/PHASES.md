@@ -9,7 +9,7 @@ Each update should distinguish verified completion, implementation in progress, 
 | 03 | Source permissions and licensing | Complete: owner confirmed modification and public redistribution under MIT; dependency terms preserved |
 | 04 | Repository initialization | Complete: public repository and main initialized |
 | 05 | Authorized source integration | Complete: authorized source imported, exact lockfiles committed, build and loopback smoke tests passed (48866278665) |
-| 06 | Backend architecture and refactoring | Pending |
+| 06 | Backend architecture and refactoring | Current phase: modular offline HTTP application, configuration, middleware and lifecycle implemented; exact-SHA full-stack verification pending |
 | 07 | Database schema and booking reliability | Partial: pure interval validation; persistence and atomic booking pending |
 | 08 | Authentication and authorization | Partial: fail-closed primitives; actual routes and RBAC pending |
 | 09 | AI agents and prompt enhancements | Partial: multilingual AI disclosure defined; agent integration pending |
