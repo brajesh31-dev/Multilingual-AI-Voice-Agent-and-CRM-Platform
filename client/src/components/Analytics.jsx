@@ -3,7 +3,7 @@ import {LANGS,SCENARIOS,OUTCOMES} from "../../../src/simulation.js";
 const labels={en:"English",hi:"Hindi",mr:"Marathi",inquiry:"Service inquiry",callback:"Callback preference",decline:"Decline",appointment:"Sample appointment",qualified:"Qualified",declined:"Declined",booked:"Booked"};
 const format=v=>new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(v))+" IST";
 function Bars({title,rows,total}){
- return <section className="pipeline-lead"><h3>{title}</h3>{rows.map(([key,value])=><div key={key} className="analytic-bar"><div><span>{labels[key]||key}</span><strong>{value}</strong></div><progress aria-label={labels[key]||key} value={value} max={Math.max(1,total)}/></div>)}</section>;
+ return <section className="pipeline-lead"><h2>{title}</h2>{rows.map(([key,value])=><div key={key} className="analytic-bar"><div><span>{labels[key]||key}</span><strong>{value}</strong></div><progress aria-label={labels[key]||key} value={value} max={Math.max(1,total)}/></div>)}</section>;
 }
 export default function Analytics({crm,simulation}){
  const catalog=crm.catalog();
@@ -19,8 +19,8 @@ export default function Analytics({crm,simulation}){
   try{const selected=slots.find(s=>s.startDateTime===slot);simulation.run({...input,slot:selected,explicitConfirmation:true});refresh(v=>v+1);clearSlots();setNotice("Fictional scenario recorded.");}catch(e){setNotice("Scenario not recorded: "+e.message.replaceAll("_"," "));}
  }
  return <section className="crm wrap" data-revision={version}>
-  <h2>Analytics &amp; conversation simulation</h2><p className="sub">Scripted outcomes only. No live calls, free-text transcripts, customer records, tracking, or real appointments. Session data stays in this page until reload.</p>
-  <section className="pipeline-lead"><h3>Scenario laboratory</h3>
+  <h1>Analytics &amp; conversation simulation</h1><p className="sub">Scripted outcomes only. No live calls, free-text transcripts, customer records, tracking, or real appointments. Session data stays in this page until reload.</p>
+  <section className="pipeline-lead"><h2>Scenario laboratory</h2>
    <div className="crm-tools"><label>Scenario agent<select value={agent} onChange={e=>{setAgent(e.target.value);setService(catalog.find(a=>a.key===e.target.value).services[0].key);clearSlots();}}>{catalog.map(a=><option key={a.key} value={a.key}>{a.brand}</option>)}</select></label>
    <label>Scenario service<select value={service} onChange={e=>{setService(e.target.value);clearSlots();}}>{catalog.find(a=>a.key===agent).services.map(s=><option key={s.key} value={s.key}>{s.name}</option>)}</select></label>
    <label>Scenario language<select value={lang} onChange={e=>{setLang(e.target.value);clearSlots();}}>{LANGS.map(l=><option key={l} value={l}>{labels[l]}</option>)}</select></label>
@@ -30,8 +30,8 @@ export default function Analytics({crm,simulation}){
    <button className="btn btn--primary" disabled={scenario==="appointment"&&!slot} onClick={run}>Confirm and run scenario</button><p role="status">{notice}</p>
   </section>
   <div className="crm-tools"><label>Analytics agent<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="">All agents</option>{catalog.map(a=><option key={a.key} value={a.key}>{a.brand}</option>)}</select></label><label>Analytics language<select value={languageFilter} onChange={e=>setLanguageFilter(e.target.value)}><option value="">All languages</option>{LANGS.map(l=><option key={l} value={l}>{labels[l]}</option>)}</select></label></div>
-  <div className="kpis"><div className="kpi"><span data-testid="scenario-count">{metrics.sessions}</span><label>Recorded scenarios</label></div><div className="kpi"><span data-testid="scenario-booked-rate">{metrics.bookedRate}%</span><label>Scenario booking rate (historical)</label></div><div className="kpi"><span data-testid="analytics-active-bookings">{stats.confirmed}</span><label>Current CRM bookings (all agents)</label></div></div>
+  <div className="kpis"><div className="kpi"><span data-testid="scenario-count">{metrics.sessions}</span><span className="kpi-label">Recorded scenarios</span></div><div className="kpi"><span data-testid="scenario-booked-rate">{metrics.bookedRate}%</span><span className="kpi-label">Scenario booking rate (historical)</span></div><div className="kpi"><span data-testid="analytics-active-bookings">{stats.confirmed}</span><span className="kpi-label">Current CRM bookings (all agents)</span></div></div>
   <div className="crm-appointments"><Bars title="Scenario outcomes" rows={OUTCOMES.map(k=>[k,metrics.outcomes[k]])} total={metrics.sessions}/><Bars title="Language distribution" rows={LANGS.map(k=>[k,metrics.languages[k]])} total={metrics.sessions}/><Bars title="Scenarios by agent" rows={metrics.perAgent.map(a=>[a.brand,a.sessions])} total={metrics.sessions}/></div>
-  <h3>Fictional conversation history</h3>{history.length===0?<p>No matching scenarios recorded.</p>:history.map(r=><article key={r.id} className="pipeline-lead"><h4>{labels[r.scenario]} · {labels[r.language]} · {labels[r.outcome]}</h4><p>{catalog.find(a=>a.key===r.agentKey)?.brand} · {format(r.at)} · {r.id}</p><details><summary>Scripted transcript</summary><div lang={r.language}>{r.transcript.map((m,i)=><p key={i}>{m.role}: {m.text}</p>)}</div></details></article>)}
+  <h2>Fictional conversation history</h2>{history.length===0?<p>No matching scenarios recorded.</p>:history.map(r=><article key={r.id} className="pipeline-lead"><h3>{labels[r.scenario]} · {labels[r.language]} · {labels[r.outcome]}</h3><p>{catalog.find(a=>a.key===r.agentKey)?.brand} · {format(r.at)} · {r.id}</p><details><summary>Scripted transcript</summary><div lang={r.language}>{r.transcript.map((m,i)=><p key={i}>{m.role}: {m.text}</p>)}</div></details></article>)}
  </section>;
 }
