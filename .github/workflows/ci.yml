@@ -26,6 +26,7 @@ jobs:
       - run: node scripts/check-source-integration.mjs
       - run: node --test scripts/check-backend.mjs
       - run: node --test scripts/check-access.mjs
+      - run: node --test scripts/check-agents.mjs
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
