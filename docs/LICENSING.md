@@ -10,7 +10,8 @@ The project source supplied in agent.zip is therefore cleared for modification a
 
 - Original archive: agent.zip; SHA-256 `10e3af05a5aaf12d7da642e29bed0924429b72cf8b2553ac6ff033c3798e3c55`.
 - Private rebranding review archive: SHA-256 `412eed1d9f0f23708a60c7c780fafe3ee5fba4d34ec48a4253629093bfcad4e6`.
-- Both archives passed ZIP integrity verification. The original remains unchanged.
+- Authorized source staging archive: SHA-256 `ea93f4e88499ad78bec460d91b3dd7581c6c68e413c6dd0d8f41f1b2a06253e2`.
+- Archives passed ZIP integrity verification. The original remains unchanged.
 - The original archive did not include an explicit license; the owner's subsequent MIT authorization supplies the permission for owner-controlled source.
 
 ## Third-party terms
@@ -21,4 +22,4 @@ No node_modules directory, provider account identifiers, real secrets, customer 
 
 ## Current gate
 
-Phase 3 is complete for the owner's source licensing scope. Public source integration is a separate phase; the original application is not yet uploaded or runtime-verified. Third-party notice completeness will be verified against installed dependencies and actual build artifacts before release.
+Phase 3 is complete for the owner's source licensing scope. Public source integration is a separate phase; the original application modules have been uploaded; exact lockfile restoration and runtime verification remain pending. Third-party notice completeness will be verified against installed dependencies and actual build artifacts before release.
