@@ -1,0 +1,5 @@
+# Authorized source staging — not a deployment
+
+The supplying owner explicitly confirmed ownership and authorization for modification and public redistribution under MIT on December 12, 2026 (India time). Owner-controlled project source is licensed under the included MIT notice, copyright 2026 Brajesh Kumar. Historical product footer: © 2026 TrueCode AI — Voice Agent Studio. Third-party dependencies and external assets retain their own licenses and applicable notices. No dependency binaries are included. This staging copy retains all 40 original paths, with branding and configuration edits. The original ZIP is unchanged.
+
+External credentials and assistant IDs are not configured. Sample organization proof and account credentials in environment templates are blank. Original application logic has not been hardened or runtime-verified. Do not start live calls, provision agents, expose the backend, or create actual appointments until authentication, privacy, booking reliability and provider configuration are verified. Some original agent prompt business claims remain unverified and must be reviewed before live use.
