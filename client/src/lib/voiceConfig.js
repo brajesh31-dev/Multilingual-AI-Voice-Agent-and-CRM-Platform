@@ -1,17 +1,8 @@
-// Per-language voice override passed to vapi.start(assistantId, overrides).
-//
-// English is intentionally LEFT ALONE (uses the assistant's provisioned voice,
-// which works today and needs no Azure key). Hindi/Marathi override to Azure
-// neural voices that actually speak those languages — this requires a (free)
-// Azure Speech key added in the Vapi dashboard → Integrations.
-//
-// Swap voiceIds here to change gender/voice:
-//   Hindi:   hi-IN-SwaraNeural (f) · hi-IN-MadhurNeural (m)
-//   Marathi: mr-IN-AarohiNeural (f) · mr-IN-ManoharNeural (m)
-export const VOICE_BY_LANG = {
-  hi: { provider: "azure", voiceId: "hi-IN-SwaraNeural" },
-  mr: { provider: "azure", voiceId: "mr-IN-AarohiNeural" },
-};
-
-export const LANG_NAME = { en: "English", hi: "Hindi", mr: "Marathi" };
-export const LANG_LABEL = { en: "English", hi: "हिंदी", mr: "मराठी" };
+// Original provider overrides retained as reference only; never invoked in offline mode.
+export const VOICE_BY_LANG=Object.freeze({
+  hi:Object.freeze({provider:"azure",voiceId:"hi-IN-SwaraNeural"}),
+  mr:Object.freeze({provider:"azure",voiceId:"mr-IN-AarohiNeural"})
+});
+export const LANG_NAME=Object.freeze({en:"English",hi:"Hindi",mr:"Marathi"});
+export const LANG_LABEL=Object.freeze({en:"English",hi:"हिंदी",mr:"मराठी"});
+export const LANG_LOCALE=Object.freeze({en:"en-IN",hi:"hi-IN",mr:"mr-IN"});
