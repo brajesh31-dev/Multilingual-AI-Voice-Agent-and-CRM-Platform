@@ -40,3 +40,7 @@ GitHub: brajesh31-dev · Branding: brajesh31.
 ## Local authorization verification
 
 The opt-in fictional CRM mode supports viewer, operator and administrator roles with separate webhook authentication. See [authentication](docs/AUTHENTICATION.md). All seven access-control tests passed in [full-stack CI 48878850166](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48878850166). Live CRM and provider routes remain disabled.
+
+## Industry agent policies
+
+The eight original personas and 32 service definitions retain their identifiers and durations. [Prompt policy v2.0.0](docs/AGENT-POLICIES.md) defines industry-specific qualification topics, 24 AI disclosures, fictional catalog labeling, consent and simulation confirmation rules. Six policy tests passed in [CI 48880380595](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48880380595). Live provisioning is disabled; actual speech and LLM behavior are not verified.
