@@ -1,12 +1,30 @@
-// Local development entrypoint. On Vercel the app is served by /api/index.js
-// (serverless) instead, so this file's app.listen never runs there.
-import app from "./app.js";
+import "dotenv/config";
+import { readRuntime } from "./config/runtime.js";
+import { createApp } from "./app.js";
 
-const PORT = process.env.PORT || 8080;
-
-app.listen(PORT, () => {
-  console.log(`🚀 Server on http://localhost:${PORT}`);
-  console.log(`   Webhook: ${process.env.SERVER_PUBLIC_URL || "(set SERVER_PUBLIC_URL)"}/api/vapi/webhook`);
+const config=readRuntime();
+const server=createApp().listen(config.port,config.host,()=>{
+  console.log("VoxNexus AI offline development server listening on loopback.");
 });
-
-process.on("unhandledRejection", (e) => console.error("unhandledRejection:", e));
+server.requestTimeout=30000;
+server.headersTimeout=15000;
+server.keepAliveTimeout=5000;
+server.on("error",()=>{
+  console.error("Server listener failed.");
+  process.exitCode=1;
+});
+let stopping=false;
+function shutdown(failed=false) {
+  if(stopping)return;
+  stopping=true;
+  if(failed)process.exitCode=1;
+  const deadline=setTimeout(()=>{server.closeAllConnections();process.exit(1);},5000);
+  deadline.unref();
+  server.close(()=>{clearTimeout(deadline);});
+}
+process.once("SIGINT",()=>shutdown());
+process.once("SIGTERM",()=>shutdown());
+process.on("unhandledRejection",()=>{
+  console.error("Unhandled asynchronous failure; stopping server.");
+  shutdown(true);
+});
