@@ -48,3 +48,7 @@ The eight original personas and 32 service definitions retain their identifiers 
 ## Multilingual voice laboratory
 
 The original voice widget now offers English, Hindi and Marathi scripted sessions with explicit language switching, bounded in-memory transcripts, mute, reset and optional playback using matching voices reported local by the browser. [Multilingual guide](MULTILINGUAL.md) describes the scope. Eight new adapter/session tests passed in [CI 48881646265](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48881646265); actual speech output and live recognition/provider compatibility are not verified.
+
+## Appointment engine
+
+[Appointment workflow](docs/APPOINTMENTS.md) adds IST business-hour validation, service-specific availability, confirmed reservations, atomic revision-checked rescheduling and cancellation, bounded change history and simulated calendar projection. Protected local fictional appointment endpoints and the disposable MongoDB workflow passed [full-stack CI 48884331015](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331015) and [MongoDB CI 48884331036](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331036). No external calendar operation is enabled.
