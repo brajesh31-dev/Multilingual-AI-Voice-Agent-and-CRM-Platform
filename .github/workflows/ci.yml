@@ -25,6 +25,7 @@ jobs:
         run: find server/src server/scripts api -type f -name '*.js' -exec node --check '{}' \;
       - run: node scripts/check-source-integration.mjs
       - run: node --test scripts/check-backend.mjs
+      - run: node --test scripts/check-access.mjs
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
