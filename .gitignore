@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+original/
+private-review/
+*.zip
+*.pem
+*.key
+*.log
+.DS_Store
