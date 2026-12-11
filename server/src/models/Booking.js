@@ -22,6 +22,12 @@ const BookingSchema=new mongoose.Schema({
       catch{return false;}
     },message:"Reservation minutes must match the exact UTC interval"
   }},
+  revision:{type:Number,required:true,default:0,min:0,validate:Number.isInteger},
+  history:{type:[new mongoose.Schema({
+    revision:{type:Number,required:true},
+    action:{type:String,enum:["rescheduled","cancelled"],required:true},
+    startDateTime:{type:String,required:true},endDateTime:{type:String,required:true}
+  },{_id:false})],default:[],validate:v=>v.length<=20},
   googleEventId:{type:String,maxlength:256},htmlLink:{type:String,maxlength:2048},
   status:{type:String,enum:["confirmed","cancelled"],required:true,default:"confirmed"}
 },{timestamps:true,bufferCommands:false,autoIndex:false,autoCreate:false,
