@@ -1,0 +1,32 @@
+# Authentication and authorization
+
+## Scope
+
+The backend remains loopback-only and offline. The default access mode is disabled; explicit LOCAL_AUTH_MODE=fixture enables fictional, process-local CRM data for authorization testing. No original live CRM handler, external database, Vapi tool call or calendar operation is mounted. This is not a production authentication system.
+
+## Role policy
+
+| Route | Viewer | Operator | Admin |
+| --- | --- | --- | --- |
+| GET /api/leads, /api/bookings, /api/stats | Read | Read | Read |
+| PATCH /api/leads/:id | Denied | Qualify | Qualify |
+| PATCH /api/bookings/:id/cancel | Denied | Denied | Cancel |
+| GET /api/access | Denied | Denied | Inspect local role |
+
+Only fictional records are returned, labeled fictional:true. A lead update accepts one allowed status field; it cannot set booked or escalate roles. Cancellation accepts no fields. All unsupported paths and methods are denied. The public agent catalog remains available without credentials. Availability and real booking are disabled.
+
+## Configuration
+
+Generate four distinct random 32-byte base64url values using a trusted local random generator, and configure LOCAL_VIEWER_TOKEN, LOCAL_OPERATOR_TOKEN, LOCAL_ADMIN_TOKEN and LOCAL_WEBHOOK_SECRET in an ignored server/.env file. Never put tokens in client VITE_ variables, URLs, commits or shared logs. Use Authorization: Bearer for role access and X-Vapi-Secret for the local fictional webhook only. Access configuration stores SHA-256 digests in memory; comparisons use timing-safe equality. Configuration rejects missing, malformed and duplicate credentials, and header checks reject repeated credential headers. A syntactically valid token is not proof of entropy; generate it randomly.
+
+The fictional webhook accepts only a fixture-ping event and returns sideEffects:false. It rejects role tokens and real tool-call payloads. The retained legacy webhook now rejects missing configuration instead of allowing unauthenticated requests, but remains unmounted. Provider-specific signature, replay and consent requirements still require separate verification before live deployment.
+
+## Error and abuse handling
+
+Missing or invalid credentials return 401; an authenticated insufficient role returns 403. Disabled integration returns 503. Invalid fixture updates return 400. A bounded fixed-window per-process budget separately covers CRM and webhook routes, including invalid credential attempts, and returns 429 with Retry-After. Proxy headers are untrusted. The budget is a local protection, not a distributed production rate limiter or volumetric denial-of-service defense; JSON parsing is separately bounded by the HTTP body limit.
+
+## Verification and limits
+
+Run node --test scripts/check-access.mjs after locked server dependency installation. Tests generate temporary random credentials in memory and use loopback HTTP. They cover configuration, read/write privileges, escalation rejection, webhook isolation, disabled real operations and rate limits. The full-stack workflow executes the suite alongside previous tests.
+
+Production user accounts, individual identity, token rotation and revocation, session management, TLS, durable audit logs, distributed limiting, real provider authentication, private-data retention and database authorization remain deployment gates. Never publish fixture tokens or use fixture responses as evidence of real CRM or real booking.
