@@ -9,8 +9,8 @@ Each update should distinguish verified completion, implementation in progress, 
 | 03 | Source permissions and licensing | Complete: owner confirmed modification and public redistribution under MIT; dependency terms preserved |
 | 04 | Repository initialization | Complete: public repository and main initialized |
 | 05 | Authorized source integration | Complete: authorized source imported, exact lockfiles committed, build and loopback smoke tests passed (48866278665) |
-| 06 | Backend architecture and refactoring | Current phase: modular offline HTTP application, configuration, middleware and lifecycle implemented; exact-SHA full-stack verification pending |
-| 07 | Database schema and booking reliability | Partial: pure interval validation; persistence and atomic booking pending |
+| 06 | Backend architecture and refactoring | Complete for offline architecture scope: configuration, app factory, middleware, route boundaries and lifecycle; 18 tests and full-stack CI passed (48874086707) |
+| 07 | Database schema and booking reliability | Next phase: pure interval validation exists; database persistence and atomic booking pending |
 | 08 | Authentication and authorization | Partial: fail-closed primitives; actual routes and RBAC pending |
 | 09 | AI agents and prompt enhancements | Partial: multilingual AI disclosure defined; agent integration pending |
 | 10 | Multilingual voice integration | Pending |
@@ -25,9 +25,9 @@ Each update should distinguish verified completion, implementation in progress, 
 | 19 | Personal branding and SEO | Partial: maintainer and repository identity; site metadata pending |
 | 20 | GitHub About, topics and homepage | Pending |
 | 21 | CI/CD and security auditing | Partial: foundation CI passed; full security workflows pending |
-| 22 | Unit, integration and browser testing | Partial: 11 foundation tests and original source integration passed (48866278665); comprehensive tests pending |
+| 22 | Unit, integration and browser testing | Partial: 18 foundation/backend tests passed in full-stack CI (48874086707); database, security and browser tests pending |
 | 23 | GitHub Pages deployment and live checks | Pending |
 | 24 | Pull requests and branch cleanup | Pending final verification |
 | 25 | Final verification and release | Pending |
 
-Phases 01–05 are complete for the documented source integration scope. Current gate: Phase 06, refactor the backend architecture and verify its credential-free execution before advancing to Phase 07. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
+Phases 01–05 are complete for the documented source integration scope. Phase 06 passed its implementation verification. Next gate: Phase 07, database schema and booking reliability; do not enable live credentials or mount sensitive routes. Latest documentation-only revisions require their normal CI checks. No live provider calls, real appointments, external account changes or customer data publication are authorized by this development work.
