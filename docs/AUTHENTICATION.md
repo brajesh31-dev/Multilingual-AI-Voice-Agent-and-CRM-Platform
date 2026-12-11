@@ -9,11 +9,14 @@ The backend remains loopback-only and offline. The default access mode is disabl
 | Route | Viewer | Operator | Admin |
 | --- | --- | --- | --- |
 | GET /api/leads, /api/bookings, /api/stats | Read | Read | Read |
-| PATCH /api/leads/:id | Denied | Qualify | Qualify |
-| PATCH /api/bookings/:id/cancel | Denied | Denied | Cancel |
+| POST /api/leads, PATCH /api/leads/:id | Denied | Create/update | Create/update |
+| GET /api/appointments, POST /api/appointments/availability | Read | Read | Read |
+| POST /api/appointments, PATCH /api/appointments/reschedule | Denied | Mutate | Mutate |
+| PATCH /api/appointments/cancel | Denied | Denied | Cancel |
+| GET /api/leads/export | Denied | Denied | Export |
 | GET /api/access | Denied | Denied | Inspect local role |
 
-Only fictional records are returned, labeled fictional:true. A lead update accepts one allowed status field; it cannot set booked or escalate roles. Cancellation accepts no fields. All unsupported paths and methods are denied. The public agent catalog remains available without credentials. Availability and real booking are disabled.
+Only fictional records are returned, labeled fictional:true. A lead update requires status and current revision; it cannot set booked or escalate roles. Appointment cancellation requires agentKey, requestKey, current revision and explicitConfirmation=true. The obsolete separate booking cancellation route is not mounted. All unsupported paths and methods are denied. The public agent catalog remains available without credentials. Fictional availability is available only in opt-in fixture mode; real booking is disabled. See the current [API contract](API.md).
 
 ## Configuration
 
