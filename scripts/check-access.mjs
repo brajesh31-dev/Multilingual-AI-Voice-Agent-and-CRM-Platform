@@ -33,23 +33,24 @@ test("CRM reads require valid bearer credentials",async()=>{
 });
 test("viewer cannot mutate; operator can qualify only known fictional leads",async()=>{
   const path="/api/leads/lead-fixture-01";
-  assert.equal((await request(path,{role:"viewer",method:"PATCH",body:{status:"qualified"}})).status,403);
-  assert.equal((await request(path,{role:"operator",method:"PATCH",body:{status:"booked"}})).status,400);
+  assert.equal((await request(path,{role:"viewer",method:"PATCH",body:{status:"qualified",revision:0}})).status,403);
+  assert.equal((await request(path,{role:"operator",method:"PATCH",body:{status:"booked",revision:0}})).status,409);
   assert.equal((await request(path,{role:"operator",method:"PATCH",body:{status:"qualified",role:"admin"}})).status,400);
-  assert.equal((await request("/api/leads/unknown",{role:"operator",method:"PATCH",body:{status:"qualified"}})).status,404);
-  const r=await request(path,{role:"operator",method:"PATCH",body:{status:"qualified"}});
+  assert.equal((await request("/api/leads/unknown",{role:"operator",method:"PATCH",body:{status:"qualified",revision:0}})).status,404);
+  const r=await request(path,{role:"operator",method:"PATCH",body:{status:"qualified",revision:0}});
   assert.equal(r.body.data.status,"qualified");
   assert.equal((await request("/api/leads",{role:"viewer"})).body.data[0].status,"qualified");
 });
-test("admin-only cancellation and access inspection enforce role policy",async()=>{
-  const path="/api/bookings/booking-fixture-01/cancel";
+test("admin-only inspection and export enforce role policy",async()=>{
   for(const role of ["viewer","operator"]){
-    assert.equal((await request(path,{role,method:"PATCH"})).status,403);
     assert.equal((await request("/api/access",{role})).status,403);
+    assert.equal((await request("/api/leads/export",{role})).status,403);
   }
-  assert.equal((await request(path,{role:"admin",method:"PATCH",body:{name:"unexpected"}})).status,400);
-  assert.equal((await request(path,{role:"admin",method:"PATCH"})).body.data.status,"cancelled");
   assert.equal((await request("/api/access",{role:"admin"})).body.data.role,"admin");
+  const exported=await request("/api/leads/export",{role:"admin"});
+  assert.equal(exported.body.data.fictional,true);
+  assert.equal(exported.body.data.leads.length,8);
+  assert.equal(exported.body.data.appointments.length,0);
 });
 test("webhook requires its own secret and accepts only inert fictional pings",async()=>{
   const path="/api/vapi/webhook",body={fixture:true,message:{type:"fixture-ping"}};
@@ -101,4 +102,7 @@ test("fictional appointment endpoints enforce roles, confirmation and revision c
   const cancelled=await request(path+"/cancel",{role:"admin",method:"PATCH",body:cancel});
   assert.equal(cancelled.body.data.calendar.status,"cancelled");
   assert.equal((await request(path,{role:"viewer"})).body.data.length,1);
+  assert.deepEqual((await request("/api/bookings",{role:"viewer"})).body.data,(await request(path,{role:"viewer"})).body.data);
+  assert.equal((await request("/api/stats",{role:"viewer"})).body.data.confirmed,0);
+  assert.equal((await request("/api/leads",{role:"viewer"})).body.data.length,9);
 });
