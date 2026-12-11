@@ -22,3 +22,7 @@ The analytics panel derives session count, outcome counts, language distribution
 ## Verification
 
 The Node suite in scripts/check-simulation.mjs covers the complete 96-combination preview matrix, all four outcomes, linkage, history, filtering, consent and conflicts. The Chromium production-preview test extends the existing actual-entry CRM journey with scenario execution, filtering, cross-view state and network checks. The browser never starts the local HTTP backend. Physical speech and real provider behavior are out of scope.
+
+## Verified result
+
+Implementation commit `952168dcce30dc355b23b4b1e4e8b52f7f3b6cd9` passed [full-stack CI 48895597177](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48895597177) and [MongoDB CI 48895597258](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48895597258). All 49 non-database tests and 12 disposable database tests passed. Chromium exercised the actual static homepage, CRM and analytics scenario lifecycle, filters, shared state, export, mobile document width and zero unexpected network requests. Earlier run 48895393113 detected mobile overflow; the expanded navigation and analytics layout were corrected, and the original width assertion passed on rerun. No live speech, provider or production operation is claimed.
