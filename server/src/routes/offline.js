@@ -17,7 +17,7 @@ export function createOfflineRouter() {
   const disabled=(req,res)=>res.status(503).json({
     error:"integration_disabled",mode:"offline",requestId:req.requestId
   });
-  router.use(["/leads","/bookings","/stats","/vapi"],disabled);
+  router.use(["/appointments","/leads","/bookings","/stats","/vapi"],disabled);
   router.all("/agents/:key/availability",disabled);
   return router;
 }
