@@ -142,6 +142,10 @@ async function upsertVapi(agent, existingId) {
 }
 
 async function main() {
+  // Original provider implementation retained for future compatibility review.
+  // Fail closed until live provisioning has been separately approved and verified.
+  throw new Error('Live provisioning is disabled in this development release');
+
   if (!KEY) throw new Error("Set VAPI_PRIVATE_KEY");
   if (!process.env.SERVER_PUBLIC_URL || process.env.SERVER_PUBLIC_URL.includes("your-")) {
     throw new Error("Set SERVER_PUBLIC_URL to your live https URL (e.g. your Vercel URL).");
