@@ -44,3 +44,7 @@ The opt-in fictional CRM mode supports viewer, operator and administrator roles 
 ## Industry agent policies
 
 The eight original personas and 32 service definitions retain their identifiers and durations. [Prompt policy v2.0.0](docs/AGENT-POLICIES.md) defines industry-specific qualification topics, 24 AI disclosures, fictional catalog labeling, consent and simulation confirmation rules. Six policy tests passed in [CI 48880380595](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48880380595). Live provisioning is disabled; actual speech and LLM behavior are not verified.
+
+## Multilingual voice laboratory
+
+The original voice widget now offers English, Hindi and Marathi scripted sessions with explicit language switching, bounded in-memory transcripts, mute, reset and optional playback using matching voices reported local by the browser. [Multilingual guide](MULTILINGUAL.md) describes the scope. Eight new adapter/session tests passed in [CI 48881646265](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48881646265); actual speech output and live recognition/provider compatibility are not verified.
