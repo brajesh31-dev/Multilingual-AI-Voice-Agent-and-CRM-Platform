@@ -12,7 +12,7 @@ The calendar projection is derived from the reservation record and retains a sta
 
 ## Local fictional HTTP API
 
-Only the opt-in fixture mode mounts the following routes. The process-local store holds at most 200 records, with no persistence or personal contact fields. It uses the same scheduling policy and explicit confirmation, but is independent of the disposable MongoDB service and the earlier sample CRM records.
+Only the opt-in fixture mode mounts the following routes. The process-local store holds at most 200 records, with no persistence or personal contact fields. It uses the same scheduling policy and explicit confirmation, but is independent of the disposable MongoDB service; its CRM and appointment projections share one store.
 
 | Method and route | Role |
 | --- | --- |
@@ -22,7 +22,7 @@ Only the opt-in fixture mode mounts the following routes. The process-local stor
 | PATCH /api/appointments/reschedule | Operator, admin |
 | PATCH /api/appointments/cancel | Admin |
 
-Mutations require explicitConfirmation=true; rescheduling and cancellation require the current revision. Unknown fields are rejected. Responses are fictional and calendar.externalSync is false. Default offline mode disables this route family. Original live routes remain unmounted; the older CRM sample booking list and this appointment store will be unified in Phase 12. Frontend appointment management and calendar presentation remain Phase 14 work.
+Mutations require explicitConfirmation=true; rescheduling and cancellation require the current revision. Unknown fields are rejected. Responses are fictional and calendar.externalSync is false. Default offline mode disables this route family. Original live routes remain unmounted. Phase 12 unified the CRM and appointment store, and Phase 14 verified the browser calendar and shared state. See [API.md](API.md) and [WEBSITE.md](WEBSITE.md).
 
 ## Verification
 
