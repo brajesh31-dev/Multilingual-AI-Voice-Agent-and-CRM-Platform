@@ -1,13 +1,10 @@
 import {useState} from "react";
-import {createCRM,STAGES} from "../../../src/crm.js";
+import {STAGES} from "../../../src/crm.js";
 import {AGENTS} from "../../../server/src/data/agents.js";
-import {createFixtureAppointments} from "../../../server/src/services/fixtureAppointments.js";
 const label={new:"New",qualified:"Qualified",callback:"Callback",booked:"Booked",not_fit:"Not a fit"};
 const next={new:["qualified","callback","not_fit"],qualified:["callback","not_fit"],callback:["qualified","not_fit"],not_fit:["new"],booked:[]};
 const dateText=x=>new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(x))+" IST";
-const createDemo=()=>createCRM({appointments:createFixtureAppointments(),agents:AGENTS});
-export default function CRM(){
-  const [crm]=useState(createDemo);
+export default function CRM({crm}){
   const [version,refresh]=useState(0),[tab,setTab]=useState("pipeline"),[filter,setFilter]=useState(""),[query,setQuery]=useState(""),[sort,setSort]=useState("newest");
   const [agentKey,setAgent]=useState(AGENTS[0].key),[serviceKey,setService]=useState(AGENTS[0].services[0].key);
   const [selection,setSelection]=useState(null),[slot,setSlot]=useState(""),[notice,setNotice]=useState("");
@@ -38,7 +35,7 @@ export default function CRM(){
     setNotice("Fictional JSON export prepared.");
   }
   return <section className="crm wrap" data-revision={version}>
-    <h2>CRM &amp; sales pipeline</h2><p className="sub">Fictional browser-only workspace. No customer records, provider calls, credentials or real bookings. Changes reset when this workspace closes.</p>
+    <h2>CRM &amp; sales pipeline</h2><p className="sub">Fictional browser-only workspace. No customer records, provider calls, credentials or real bookings. Changes stay in this browser tab until reload.</p>
     <div className="kpis"><div className="kpi"><span data-testid="lead-count">{stats.leads}</span><label>Sample leads</label></div><div className="kpi"><span data-testid="booking-count">{stats.confirmed}</span><label>Simulated bookings</label></div><div className="kpi"><span>{stats.conversion}%</span><label>Sample conversion</label></div></div>
     <div className="crm-tools">
       <label>New lead agent<select aria-label="New lead agent" value={agentKey} onChange={e=>{setAgent(e.target.value);setService(catalog.find(a=>a.key===e.target.value).services[0].key);}}>{catalog.map(a=><option key={a.key} value={a.key}>{a.brand}</option>)}</select></label>
