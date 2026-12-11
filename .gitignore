@@ -11,3 +11,6 @@ private-review/
 *.key
 *.log
 .DS_Store
+
+google-token.json
+.vscode/
