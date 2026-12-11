@@ -11,7 +11,7 @@ export default function VoiceWidget({agent,onClose}){
     const d=dialogRef.current;d.showModal();closeRef.current?.focus();return ()=>{if(d.open)d.close();};
   },[]);
   function act(action){
-    const next=transition(current.current,action);
+    const next=transition(current.current,action);if(action.type==="clear")closeRef.current?.focus();
     current.current=next;setSession(next);
   }
   const active=session.status==="active";
@@ -21,7 +21,7 @@ export default function VoiceWidget({agent,onClose}){
       style={{"--accent-c":agent.color}} onKeyDown={e=>{
         if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onClose();}
         if(e.key==="Tab"){
-          const items=[...e.currentTarget.querySelectorAll("button:not([disabled])")];
+          const items=[...e.currentTarget.querySelectorAll("button:not([disabled]),[tabindex=\"0\"]")];
           if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1)?.focus();}
           else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0]?.focus();}
         }
@@ -44,7 +44,7 @@ export default function VoiceWidget({agent,onClose}){
         </>}
         <button className="btn" disabled={!session.transcript.length} onClick={()=>act({type:"clear"})}><Trash2 size={16}/> Clear transcript</button>
       </div>
-      <div className="transcript" role="log" aria-label="Fictional transcript">
+      <div className="transcript" tabIndex={0} role="log" aria-label="Fictional transcript">
         {session.transcript.map((m,i)=><div key={i} lang={LANG_LOCALE[m.lang]} className={`bubble bubble--${m.role}`}>
           <span className="bubble__who">{m.role==="assistant"?agent.agentName:"Sample visitor"}</span>{m.text}
         </div>)}
