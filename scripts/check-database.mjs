@@ -80,3 +80,57 @@ test("disconnected database refuses reservations and never reports availability"
   const restarted=await createReservationService();
   assert.equal((await restarted.reserve(req("outage",400),now)).status,"confirmed");
 });
+
+import {createAppointmentService} from "../server/src/services/appointmentEngine.js";
+import {withinBusinessHours,suggestSlots} from "../server/src/services/schedule.js";
+const tomorrow=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+const at=(h,m=0)=>tomorrow+"T"+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":00.000Z";
+const appointment=(name,h,m=0)=>{const begin=at(h,m);return {agentKey:"voxnexus",serviceKey:"strategy",requestKey:"fixture_schedule_"+name,startDateTime:begin,endDateTime:new Date(Date.parse(begin)+1800000).toISOString(),explicitConfirmation:true};};
+test("appointment window follows IST and rejects out-of-hours or overnight intervals",()=>{
+  assert.equal(withinBusinessHours(at(4,30),at(5)),true);
+  assert.equal(withinBusinessHours(at(13),at(13,30)),true);
+  assert.equal(withinBusinessHours(at(13,15),at(13,45)),false);
+  assert.equal(withinBusinessHours(at(4),at(4,30)),false);
+  assert.throws(()=>suggestSlots({agentKey:"voxnexus",serviceKey:"strategy",from:at(5),to:at(6)},null),/availability_unknown/);
+});
+test("appointment booking requires affirmative confirmation and valid business hours",async()=>{
+  const engine=await createAppointmentService();
+  await assert.rejects(engine.book({...appointment("bad",5),explicitConfirmation:false}),/confirmation_required/);
+  await assert.rejects(engine.book(appointment("early",4)),/outside_business_hours/);
+  const row=await engine.book(appointment("first",5));
+  assert.equal(row.revision,0);assert.equal(row.calendar.externalSync,false);
+  assert.equal((await engine.book(appointment("first",5))).id,row.id);
+  const slots=await engine.availability({agentKey:"voxnexus",serviceKey:"strategy",from:at(5),to:at(7)});
+  assert.ok(slots.length>0);assert.equal(slots[0].startDateTime,at(5,30));
+});
+test("atomic rescheduling preserves old appointment on conflict and releases old slot on success",async()=>{
+  const engine=await createAppointmentService();
+  const first=await engine.get(appointment("first",5));
+  const occupied=await engine.book(appointment("other",6));
+  const change={...appointment("first",6),revision:first.revision};
+  await assert.rejects(engine.reschedule(change),/slot_conflict/);
+  assert.equal((await engine.get(change)).startDateTime,at(5));
+  const moved=await engine.reschedule({...appointment("first",7),revision:0});
+  assert.equal(moved.revision,1);assert.equal(moved.calendar.id,first.calendar.id);
+  assert.equal(moved.calendar.startDateTime,at(7));assert.equal(moved.history[0].startDateTime,at(5));
+  assert.equal((await engine.book(appointment("reuse",5))).status,"confirmed");
+  assert.equal(occupied.status,"confirmed");
+  await assert.rejects(engine.reschedule({...appointment("first",8),revision:0}),/stale_revision/);
+});
+test("concurrent revisions permit one mutation and cancellation updates calendar projection",async()=>{
+  const engine=await createAppointmentService();
+  const outcomes=await Promise.allSettled([8,9].map(h=>engine.reschedule({...appointment("first",h),revision:1})));
+  assert.equal(outcomes.filter(x=>x.status==="fulfilled").length,1);
+  assert.equal(outcomes.filter(x=>x.status==="rejected")[0].reason.message,"stale_revision");
+  const row=await engine.get(appointment("first",5));
+  const cancelled=await engine.cancel({...appointment("first",5),revision:row.revision});
+  assert.equal(cancelled.status,"cancelled");assert.equal(cancelled.calendar.status,"cancelled");assert.equal(cancelled.history.length,3);
+  await assert.rejects(engine.cancel({...appointment("first",5),revision:cancelled.revision}),/appointment_not_editable/);
+});
+test("appointment engine refuses disconnected database",async()=>{
+  const engine=await createAppointmentService();
+  await disconnectDB();
+  await assert.rejects(engine.book(appointment("unavailable",10)),/reservation_unavailable/);
+  await assert.rejects(engine.availability({agentKey:"voxnexus",serviceKey:"strategy",from:at(10),to:at(11)}),/reservation_unavailable/);
+  await connectDB({uri:URI,mode:"database-test"});
+});
