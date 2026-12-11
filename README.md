@@ -205,6 +205,9 @@ These are scoped historical verification results, not an assertion that every la
 | [Analytics](docs/ANALYTICS.md) | Scenario outcomes and metrics |
 | [Website](docs/WEBSITE.md) | Nine-view architecture and browser journey |
 | [Accessibility](docs/ACCESSIBILITY.md) | Responsive, keyboard and automated audit evidence |
+| [API contract](docs/API.md) | Current restricted fictional endpoint and input contracts |
+| [Testing](docs/TESTING.md) | Regression suites and exact CI evidence |
+| [Operations](docs/OPERATIONS.md) | Build, troubleshooting and sequential release gates |
 | [Phase tracker](docs/PHASES.md) | Current verified gate and remaining release work |
 
 ## Privacy, deployment and release boundaries
