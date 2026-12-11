@@ -1,26 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Mic } from "lucide-react";
 import { AgentIcon } from "../lib/icons.jsx";
 import VoiceWidget from "./VoiceWidget.jsx";
 
-const API = import.meta.env.VITE_API_URL || "";
+import {AGENTS,buildGreetings} from "../../../server/src/data/agents.js";
+const agents=AGENTS.map(a=>({...a,greetings:buildGreetings(a)}));
 
 export default function AgentGallery() {
-  const [agents, setAgents] = useState([]);
   const [active, setActive] = useState(null);
   const trigger = useRef(null);
   const close = () => { setActive(null); requestAnimationFrame(() => trigger.current?.focus()); };
-  const [err, setErr] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch(`${API}/api/agents`)
-      .then((r) => { if (!r.ok) throw new Error('Catalog unavailable'); return r.json(); })
-      .then((d) => setAgents(Array.isArray(d) ? d.filter(a => a?.fictional === true && a.assistantId === null && ['en','hi','mr'].every(l => typeof a.greetings?.[l] === 'string' && a.greetings[l].trim() && a.greetings[l].length <= 1500)) : []))
-      .catch(() => setErr("Couldn't load agents. Is the API running?"))
-      .finally(() => setLoading(false));
-  }, []);
 
   return (
     <>
@@ -47,8 +37,6 @@ export default function AgentGallery() {
           <span className="count">[ {agents.length || 8} ]</span>
         </div>
 
-        {err && <p className="err-line">{err}</p>}
-        {loading && <p className="muted center">Loading agents…</p>}
 
         <div className="grid">
           {agents.map((a, i) => (
