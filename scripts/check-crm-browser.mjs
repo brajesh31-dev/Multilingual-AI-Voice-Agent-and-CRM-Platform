@@ -29,7 +29,7 @@ try{
   const lead=page.getByTestId("lead-fixture-added-1");await lead.waitFor();
   await lead.getByRole("combobox").selectOption("qualified");
   await lead.getByRole("button",{name:"Schedule simulation"}).click();
-  const slots=page.getByLabel("Sample slot");await slots.waitFor();
+  const slots=page.getByRole("region",{name:"Choose sample slot"}).getByRole("combobox");await slots.waitFor();
   const first=await slots.locator("option").nth(1).getAttribute("value");await slots.selectOption(first);
   await page.getByRole("button",{name:"Confirm simulation"}).click();
   assert.equal(await page.getByTestId("booking-count").innerText(),"1");
