@@ -1,4 +1,4 @@
-name: VoxNexus foundation CI
+name: VoxNexus full-stack CI
 on:
   push:
     branches: [main]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -17,7 +17,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - run: npm ci --prefix client --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix server --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm --prefix client run build
+      - name: Server syntax checks
+        run: find server/src server/scripts api -type f -name '*.js' -exec node --check '{}' \;
+      - run: node scripts/check-source-integration.mjs
+      - run: node --test scripts/check-backend.mjs
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
