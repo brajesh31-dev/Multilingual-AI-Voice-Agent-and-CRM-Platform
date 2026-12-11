@@ -26,15 +26,14 @@ export default function AgentGallery() {
       <section className="hero">
         <div className="wrap">
           <span className="eyebrow hero__eyebrow"><span className="dot" /> VoxNexus AI · Voice Agent Studio</span>
-          <h1>Voice agents that talk, qualify, and <span className="u">close.</span></h1>
+          <h1>Explore AI agents that listen, guide, and <span className="u">assist.</span></h1>
           <p className="lead">
-            Pick an industry and talk to a live demo — in English, हिंदी, or मराठी. Each agent
-            qualifies leads and books real appointments. This is what we build for you.
+            Explore eight fictional industry agents in English, हिंदी, or मराठी. Voice connections and real booking are disabled in this development preview.
           </p>
           <div className="hero__langs">
-            <span><b>8</b> live agents</span>
+            <span><b>8</b> fictional agents</span>
             <span><b>3</b> languages</span>
-            <span><b>Real</b> booking + CRM</span>
+            <span><b>Offline</b> development</span>
           </div>
         </div>
       </section>
@@ -42,7 +41,7 @@ export default function AgentGallery() {
       {/* Agents */}
       <section className="sec wrap">
         <div className="sec__head">
-          <h2>Live demo agents</h2>
+          <h2>Fictional demo agents</h2>
           <span className="count">[ {agents.length || 8} ]</span>
         </div>
 
