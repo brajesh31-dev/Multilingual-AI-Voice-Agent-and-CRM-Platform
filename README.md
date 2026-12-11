@@ -52,3 +52,7 @@ The original voice widget now offers English, Hindi and Marathi scripted session
 ## Appointment engine
 
 [Appointment workflow](docs/APPOINTMENTS.md) adds IST business-hour validation, service-specific availability, confirmed reservations, atomic revision-checked rescheduling and cancellation, bounded change history and simulated calendar projection. Protected local fictional appointment endpoints and the disposable MongoDB workflow passed [full-stack CI 48884331015](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331015) and [MongoDB CI 48884331036](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331036). No external calendar operation is enabled.
+
+## Fictional CRM workspace
+
+[CRM and sales pipeline](docs/CRM.md) describes the five-stage browser-only pipeline, sample lead creation, unified fictional appointment lifecycle, per-agent totals and local JSON export. The protected local HTTP API uses the same state model in a separate instance. No real customer records, backend or credentials are required by the browser demo. Public deployment remains gated on complete review.
