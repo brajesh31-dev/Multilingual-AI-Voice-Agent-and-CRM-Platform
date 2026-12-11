@@ -38,6 +38,8 @@ jobs:
         run: BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-crm-browser.mjs
       - name: Verify accessibility and responsive UX in Chromium
         run: BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-accessibility.mjs
+      - name: Verify README links and original banner
+        run: python scripts/check-readme.py
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
