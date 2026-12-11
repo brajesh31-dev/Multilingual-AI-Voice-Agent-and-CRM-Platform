@@ -1,62 +1,219 @@
-# VoxNexus AI — Multilingual AI Voice Agent and CRM Platform
+<div align="center">
 
-**Intelligent conversations. Connected workflows.**
+<img src="assets/readme/voxnexus-banner.svg" alt="VoxNexus AI — Intelligent conversations. Connected workflows. Eight industries, 32 services, three languages. Static fictional demonstration." width="100%"/>
 
-Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Portfolio](https://brajesh31.com/)
+# VoxNexus AI
 
-A multilingual voice-agent and customer workflow project targeting agent configuration, appointment coordination, lead management and conversation simulation.
+**Multilingual AI Voice Agent and CRM Platform**
 
-## Current development scope
+*An engineering workspace for scripted agent conversations, appointment coordination and customer workflow simulation.*
 
-The supplied archive was reviewed privately. It includes a React/Vite frontend, Express backend, MongoDB models, eight industry personas, multilingual voice configuration and optional calendar integration. The owner has explicitly authorized modification and public redistribution under MIT. The authorized React frontend and Express backend source, including the original agent catalog, CRM, booking services and MongoDB models, have been integrated. Both original dependency lockfiles were restored exactly, committed separately and verified. The original React production build, backend syntax and credential-free health/catalog integration checks passed in [run 48866278665](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48866278665). See [source integration](docs/SOURCE-INTEGRATION.md) and [licensing](docs/LICENSING.md). The application is not yet a deployed live voice service.
+Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Portfolio](https://brajesh31.com/) · [MIT License](LICENSE)
 
-The intended public demonstration will use fictional records, no provider credentials, no live outbound calls and no real appointment creation. Authorized live integrations require explicit setup, authentication and verified booking behavior. The refactored backend currently operates in offline mode only: loopback binding, no provider credentials, public catalog and liveness endpoints, and disabled private CRM, availability and webhook routes. See [backend architecture](docs/BACKEND-ARCHITECTURE.md). The [database design](docs/DATABASE.md) adds atomic minute-indexed reservations, idempotency and cancellation, verified against disposable MongoDB in CI; it does not enable live booking. Do not expose it publicly or enable live services until later security and reliability gates pass.
+[Overview](#overview) · [Workspace](#the-nine-view-workspace) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Verification](#verification) · [Documentation](#documentation)
 
-## Development
+</div>
 
-Use Node.js 22. Install the two committed dependency lockfiles with npm ci --prefix client and npm ci --prefix server. Run the backend from the server directory with npm start; no credentials are needed for offline development.
+---
+
+## Overview
+
+VoxNexus AI brings an eight-industry agent catalog, multilingual conversation sessions, a sales pipeline, scheduling, and analytics into a single React workspace. The project preserves the owner-authorized original React/Express/MongoDB implementation while adding shared deterministic models and a strictly credential-free static demonstration.
+
+**Current scope:** the public-demo design is fictional and text-only. It does not request microphone access, play speech, make live calls, connect to a provider, collect real customer records, or create real appointments. The backend is a separate loopback-only development and testing environment; it is not part of the static website. Public GitHub Pages deployment and release remain pending.
+
+| 8 industry agents | 32 sample services | 3 languages | 9 website views |
+| :---: | :---: | :---: | :---: |
+| Original personas preserved | Service durations preserved | English · Hindi · Marathi | One in-memory workspace |
+
+## The nine-view workspace
+
+| View | What you can explore |
+| --- | --- |
+| Overview | Project summary, current sample metrics and module shortcuts |
+| Agent studio | Choose an agent and language; start, explore and end a scripted text conversation |
+| CRM | Create fictional leads, search/filter/sort, qualify, schedule, reschedule, cancel and export |
+| Analytics | Preview four conversation scenarios; record fictional outcomes and filter by agent/language |
+| Services | Browse the 32 service definitions with an industry filter |
+| Calendar | Inspect the shared appointment projection in India Standard Time |
+| Prompt studio | Read the reviewed prompts and industry safeguards |
+| Privacy | Inspect disabled integrations and fictional-data boundaries |
+| Guide | Follow the workflow instructions and engineering architecture |
+
+Hash navigation works on a static host without server-side routing. CRM and analytics use the same in-memory state while navigating; reload resets the demonstration. Explicit JSON export writes only fictional records to a local file.
+
+## Industry agent catalog
+
+| Persona | Industry | Sample qualification focus |
+| --- | --- | --- |
+| Riya | Software and AI | Project goals, integrations, timeframe |
+| Aarav | Real estate | Intent, area, optional budget |
+| Neha | Events | Event type, date, guest count |
+| Anjali | Education | Program, enrollment, campus |
+| Meera | Healthcare | Administrative appointment category and scheduling only |
+| Rohan | Hospitality | Inquiry, party size, date |
+| Sara | Salon and spa | Service category, date, duration |
+| Vikram | Automotive | Vehicle category, inquiry and timeframe |
+
+The 24 reviewed greetings disclose AI identity and non-live scope. All offerings and business names in the demonstration are fictional. No actual LLM response quality, medical advice, voice-provider compatibility or real-world business availability is asserted.
+
+## Core workflows
+
+### Conversation laboratory
+
+The deterministic engine supports service inquiry, callback preference, decline and sample appointment scenarios across eight agents and three languages (96 preview combinations). Preview has no side effects. A user explicitly confirms a scenario; a decline does not create a lead, and a booking scenario requires a selected sample slot. The public conversation widget is text-only; the previously tested local speech adapter is inactive source.
+
+### CRM and analytics
+
+The five-stage pipeline contains New, Qualified, Callback, Booked and Not a fit. Booked is derived from a confirmed linked fictional appointment, not manually assigned. Changes require the current record revision. Cancelling a simulated appointment releases its slot and restores the underlying qualified stage. Metrics distinguish current CRM bookings from historical scenario outcomes. Histories and fixture capacities are bounded.
+
+### Appointment reliability
+
+The shared scheduling policy checks canonical UTC minute boundaries, service-specific durations, a 30-day horizon and complete containment within 10:00–19:00 Asia/Kolkata. Availability suggestions are not confirmation. The separately tested disposable MongoDB implementation uses unique minute occupancy, idempotency and atomic revision-checked mutations; the static website uses an independent in-memory adapter. Calendar records are local projections with no external synchronization.
+
+### Local access control
+
+The opt-in local fixture API separates viewer, operator and administrator roles, and requires an independent webhook credential for inert test events. Configuration rejects missing or reused secrets, and local request budgets bound repeated attempts. Default offline mode keeps sensitive routes disabled. This is not a production authentication system.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  UI["React static workspace"] --> CRM["Shared fictional CRM"]
+  UI --> Sim["Deterministic scenario engine"]
+  UI --> Agent["Reviewed agent catalog and text session"]
+  Sim --> CRM
+  CRM --> Slots["Shared scheduling rules"]
+  Slots --> Mem["In-memory fictional appointment adapter"]
+  Local["Separate loopback Express fixture API"] --> CRM
+  Test["Disposable MongoDB CI"] --> Durable["Atomic reservation and appointment service"]
+  Durable --> DB["Disposable MongoDB"]
+```
+
+The diagram shows separate instances of the shared logic, not synchronization between the browser and the local API. No backend, live speech SDK, real database or external calendar is required by the static workspace.
+
+| Layer | Technology |
+| --- | --- |
+| Interface | React 18, Vite 5, Lucide, Framer Motion |
+| Shared logic | JavaScript ES modules, deterministic fixtures |
+| Local HTTP development | Express, Helmet, CORS |
+| Disposable database verification | MongoDB 8, Mongoose 8 |
+| Quality gates | Node.js test runner, Chromium/Playwright, axe-core |
+| Intended distribution | GitHub Pages static build; GitHub Actions only |
+
+Original provider SDK and calendar references remain inactive development source. See [backend architecture](docs/BACKEND-ARCHITECTURE.md), [agent policies](docs/AGENT-POLICIES.md) and [licensing scope](docs/LICENSING.md).
+
+## Quickstart
+
+### Static workspace (recommended)
+
+Use Node.js 22. No credentials or backend are needed. Run from the repository root:
+
+```bash
+npm ci --prefix client --ignore-scripts --no-audit --no-fund
+npm run build
+npm --prefix client run preview -- --host 127.0.0.1
+```
+
+Open the local URL printed by Vite. Choose Agent studio, CRM or Analytics from the navigation. All records and operations are fictional.
+
+### Separate local backend development
+
+```bash
+npm ci --prefix server --ignore-scripts --no-audit --no-fund
+npm --prefix server start
+```
+
+The default server binds to loopback. Its health and public catalog endpoints work without credentials. Sensitive routes remain disabled unless the explicit local fixture configuration is provided. See [authentication](docs/AUTHENTICATION.md) for that restricted environment. Do not run provider provisioning or OAuth utilities or configure real accounts.
+
+### Regression tests
 
 ```bash
 npm test
-npm run build
 npm run check:integration
 node --test scripts/check-backend.mjs
+node --test scripts/check-access.mjs
+node --test scripts/check-agents.mjs
+node --test scripts/check-voice.mjs
+node --test scripts/check-crm.mjs
+node --test scripts/check-simulation.mjs
 ```
 
-No external API credentials are required for foundation tests. The full-stack integration workflow verified the original dependency locks, frontend build and credential-free loopback health/catalog checks; ongoing CI will repeat the checks on committed source.
+Install both dependency lockfiles first. The disposable database test and browser audits have separate CI-managed prerequisites; see the [workflow](.github/workflows/ci.yml), [database workflow](.github/workflows/database.yml), and [accessibility guide](docs/ACCESSIBILITY.md). Never run database verification against a non-disposable database.
+
+## Repository map
+
+```text
+client/
+  src/components/       # Overview, agents, CRM, analytics and workspace views
+  src/lib/              # Scripted session and inactive local speech adapter
+  src/styles.css        # Responsive workspace visual system
+server/
+  src/config/           # Offline configuration and local database boundary
+  src/data/             # Original catalog and reviewed agent policies
+  src/middleware/       # HTTP and role-access contracts
+  src/models/           # Agent, Lead and Booking schemas
+  src/routes/           # Offline and fictional endpoints; inactive legacy routes
+  src/services/         # Scheduling, reservations and fixture adapters
+src/                    # Shared CRM, scenario, security and interval logic
+tests/                  # Foundation regression tests
+scripts/                # Source, API, database, browser and accessibility checks
+docs/                   # Engineering notes and verified phase tracker
+assets/readme/          # Original self-contained vector banner
+.github/workflows/      # Full-stack and disposable database checks
+```
+
+## Verification
+
+The final Phase 15 revision `d5464f2b9e9ef5619c8175eb5882d944a7a1434f` passed both [full-stack CI 48899932624](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899932624) and [disposable MongoDB CI 48899932676](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899932676). The Phase 15 implementation revision `13728330e810e986239b2016a04218afe01e65a3` passed the following checks:
+
+| Evidence | Verified result |
+| --- | --- |
+| Foundation tests | 11 passed |
+| Backend HTTP tests | 7 passed |
+| Authentication and access tests | 8 passed |
+| Agent policy tests | 6 passed |
+| Multilingual session/adapter tests | 8 passed |
+| CRM tests | 4 passed |
+| Scenario tests | 5 passed |
+| Disposable MongoDB tests | 12 passed |
+| **Total Node tests** | **61 passed, zero failures** |
+| Static Chromium lifecycle | Passed |
+| Automated axe scans | 14 scans, zero reported violations |
+| Reflow | All nine views at 320, 390 and 768 CSS pixels |
+| Unexpected network or media API requests | None detected during tested journeys |
+
+[Implementation full-stack run 48899697450](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899697450) · [Implementation MongoDB run 48899697471](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899697471)
+
+These are scoped historical verification results, not an assertion that every later commit has passed. Automated accessibility checks are not full WCAG certification. Manual screen-reader, real-device and additional browser coverage remain limitations. No real voice or production provider operation has been verified.
 
 ## Documentation
 
-- [Source review and publication scope](docs/SOURCE-REVIEW.md)
-- [25-phase implementation tracker](docs/PHASES.md)
-- [License](LICENSE)
+| Guide | Contents |
+| --- | --- |
+| [Source review](docs/SOURCE-REVIEW.md) | Original archive and risks |
+| [Source integration](docs/SOURCE-INTEGRATION.md) | Authorized import and lockfile evidence |
+| [Licensing](docs/LICENSING.md) | Ownership authorization, provenance and dependency terms |
+| [Branding](docs/BRANDING.md) | Rebranding decisions |
+| [Backend architecture](docs/BACKEND-ARCHITECTURE.md) | Offline runtime and route boundaries |
+| [Database design](docs/DATABASE.md) | Atomic reservations and schema constraints |
+| [Authentication](docs/AUTHENTICATION.md) | Local role and webhook access policy |
+| [Agent policies](docs/AGENT-POLICIES.md) | Persona boundaries, consent and disclosures |
+| [Multilingual guide](MULTILINGUAL.md) | Text sessions and inactive audio adapter |
+| [Appointments](docs/APPOINTMENTS.md) | Scheduling, history and cancellation |
+| [CRM](docs/CRM.md) | Pipeline and shared appointment lifecycle |
+| [Analytics](docs/ANALYTICS.md) | Scenario outcomes and metrics |
+| [Website](docs/WEBSITE.md) | Nine-view architecture and browser journey |
+| [Accessibility](docs/ACCESSIBILITY.md) | Responsive, keyboard and automated audit evidence |
+| [Phase tracker](docs/PHASES.md) | Current verified gate and remaining release work |
 
-## License
+## Privacy, deployment and release boundaries
 
-MIT for owner-authorized project source and newly developed software and documentation to the extent of the copyright holder's rights. Copyright 2026 Brajesh Kumar. This does not relicense third-party libraries, external assets or provider accounts.
+The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. GitHub Pages and release remain gated until the reviewed static artifact, third-party notices, defensive security checks, dependency compatibility, live static verification and final main-only branch review are complete. Dependabot PR #1 requires explicit compatibility and security review.
 
-GitHub: brajesh31-dev · Branding: brajesh31.
+## License and maintainer
 
-## Local authorization verification
+Project source is distributed under [MIT](LICENSE), Copyright © 2026 **Brajesh Kumar**, to the extent of the owner's rights. Third-party dependencies retain their own licenses and applicable notices; the project MIT license does not relicense them. [Source authorization and provenance](docs/LICENSING.md) documents the original project history.
 
-The opt-in fictional CRM mode supports viewer, operator and administrator roles with separate webhook authentication. See [authentication](docs/AUTHENTICATION.md). All seven access-control tests passed in [full-stack CI 48878850166](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48878850166). Live CRM and provider routes remain disabled.
+**Brajesh Kumar** · [brajesh31-dev](https://github.com/brajesh31-dev) · [brajesh31.com](https://brajesh31.com/)
 
-## Industry agent policies
-
-The eight original personas and 32 service definitions retain their identifiers and durations. [Prompt policy v2.0.0](docs/AGENT-POLICIES.md) defines industry-specific qualification topics, 24 AI disclosures, fictional catalog labeling, consent and simulation confirmation rules. Six policy tests passed in [CI 48880380595](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48880380595). Live provisioning is disabled; actual speech and LLM behavior are not verified.
-
-## Multilingual voice laboratory
-
-The original voice widget now offers English, Hindi and Marathi scripted sessions with explicit language switching, bounded in-memory transcripts, mute, reset and optional playback using matching voices reported local by the browser. [Multilingual guide](MULTILINGUAL.md) describes the scope. Eight new adapter/session tests passed in [CI 48881646265](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48881646265); actual speech output and live recognition/provider compatibility are not verified.
-
-## Appointment engine
-
-[Appointment workflow](docs/APPOINTMENTS.md) adds IST business-hour validation, service-specific availability, confirmed reservations, atomic revision-checked rescheduling and cancellation, bounded change history and simulated calendar projection. Protected local fictional appointment endpoints and the disposable MongoDB workflow passed [full-stack CI 48884331015](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331015) and [MongoDB CI 48884331036](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48884331036). No external calendar operation is enabled.
-
-## Fictional CRM workspace
-
-[CRM and sales pipeline](docs/CRM.md) describes the five-stage browser-only pipeline, sample lead creation, unified fictional appointment lifecycle, per-agent totals and local JSON export. The protected local HTTP API uses the same state model in a separate instance. No real customer records, backend or credentials are required by the browser demo. Public deployment remains gated on complete review.
-
-## Static website workspace
-
-The [nine-view workspace](docs/WEBSITE.md) includes Overview, Agent studio, CRM, Analytics, Services, Calendar, Prompt studio, Privacy and Guide. The public-demo design uses scripted text only; the previously tested local speech adapter is inactive. The browser keeps fictional CRM and scenario state in memory without provider credentials, backend requests, audio or microphone access. Full-stack [CI 48896495666](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48896495666) and [MongoDB CI 48896495626](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48896495626) passed at the consolidated Phase 14 implementation revision. The public Pages deployment is still gated.
