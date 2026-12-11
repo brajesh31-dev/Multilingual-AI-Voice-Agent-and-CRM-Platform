@@ -4,8 +4,14 @@ import { Cpu } from "lucide-react";
 import IntroAnimation from "./components/IntroAnimation.jsx";
 import AgentGallery from "./components/AgentGallery.jsx";
 import CRM from "./components/CRM.jsx";
+import Analytics from "./components/Analytics.jsx";
+import {createCRM} from "../../src/crm.js";
+import {createSimulation} from "../../src/simulation.js";
+import {AGENTS} from "../../server/src/data/agents.js";
+import {createFixtureAppointments} from "../../server/src/services/fixtureAppointments.js";
 
 export default function App() {
+  const [workspace]=useState(()=>{const crm=createCRM({agents:AGENTS,appointments:createFixtureAppointments()});return {crm,simulation:createSimulation({crm,agents:AGENTS})};});
   const [view, setView] = useState("demos");
   const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem("tc_intro_seen"));
 
@@ -29,11 +35,12 @@ export default function App() {
           <nav className="nav">
             <button className={view === "demos" ? "on" : ""} onClick={() => setView("demos")}>Demos</button>
             <button className={view === "crm" ? "on" : ""} onClick={() => setView("crm")}>CRM</button>
+            <button className={view === "analytics" ? "on" : ""} onClick={() => setView("analytics")}>Analytics</button>
           </nav>
         </div>
       </header>
 
-      <main>{view === "demos" ? <AgentGallery /> : <CRM />}</main>
+      <main>{view === "demos" ? <AgentGallery /> : view === "crm" ? <CRM crm={workspace.crm}/> : <Analytics {...workspace}/>}</main>
 
       <footer>
         <div className="wrap footer__in">
