@@ -11,14 +11,14 @@ Read-only GitHub Actions [metadata verification 48904260984](https://github.com/
 | Default branch | main |
 | About description | VoxNexus AI is a multilingual voice-agent and CRM project by Brajesh Kumar, with simulated conversations, lead workflows, and appointment scheduling. |
 | Topics | appointment-scheduling, conversational-ai, crm, lead-management, multilingual, nodejs, simulation, voice-ai |
-| Repository homepage field | Verified live URL saved (maintainer-confirmed at release closeout) |
+| Repository homepage field | Verified live URL saved (read-only metadata rerun 48904418700, job 150447192554) |
 | Pages configured | Yes |
 | Pages build type | workflow (GitHub Actions only) |
 | HTTPS enforced | true |
 | Verified Pages URL | https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/ |
 | Pages status | Live verification passed (48913736740) |
 
-The earlier metadata run and rerun 48904418700 found an empty homepage. After live deployment the maintainer confirmed the verified URL was saved. The read-only connector has no metadata update action; no settings were changed during documentation closeout.
+The earlier metadata run and rerun 48904418700 found an empty homepage. After live deployment the maintainer confirmed the verified URL was saved. The subsequent [read-only metadata rerun](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48904418700) (job 150447192554, 2026-12-12 02:07 UTC) independently confirmed the exact homepage, public main, eight topics, HTTPS and workflow-only Pages configuration. The read-only connector has no metadata update action; no settings were changed during documentation closeout.
 
 ## Dependency branch review
 
@@ -26,4 +26,4 @@ A read-only comparison against main 7992235d3216a9d6e5f5eefd4b8cebe4d862fdbe fou
 
 ## Gate
 
-Phase 20 is closed on the maintainer-confirmed homepage setting; Pages run 48913736740 passed and v1.0.0 is published. External provider operations remain disabled. See [release closeout](RELEASE-v1.0.0.md) and [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) and the [phase tracker](PHASES.md).
+Phase 20 is closed on the independently reverified homepage setting; Pages run 48913736740 passed and v1.0.0 is published. External provider operations remain disabled. See [release closeout](RELEASE-v1.0.0.md) and [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) and the [phase tracker](PHASES.md).
