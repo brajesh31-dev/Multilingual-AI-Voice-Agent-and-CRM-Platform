@@ -14,11 +14,13 @@ No item is complete merely because a plan or configuration exists. Record exact 
 
 ## Deployment and release
 
-- [ ] Deploy the reviewed artifact through GitHub Actions to Pages only.
+- [ ] Deploy the reviewed artifact through the manual GitHub Actions Pages gate only; see [PAGES.md](PAGES.md).
 - [ ] Verify actual live URL, asset paths, hash navigation, fictional state, browser errors, network/media boundaries and representative accessibility checks.
 - [ ] Review automated PR changes before applying a tested compatible fix; close only after resolving the relevant issue. Preserve unique work.
 - [ ] Confirm one main branch, zero open PRs, final security checks and exact final main workflow results.
 - [ ] Verify deployed revision/artifact corresponds to final main, rerunning deployment if required.
+- [ ] Review native GitHub Dependabot, code scanning and secret scanning alert state; record actual access limitations.
+- [ ] Audit exact final source ZIP and TAR archives separately from the staged Pages artifact, verifying restricted paths, secrets, private records and required notices.
 - [ ] Publish an accurate release with scoped notes and cleared assets only.
 - [ ] Verify release tag, target commit, release URL and live site.
 
