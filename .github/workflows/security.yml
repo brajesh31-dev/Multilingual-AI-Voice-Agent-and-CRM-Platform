@@ -26,6 +26,17 @@ jobs:
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
+      - name: Require zero results in the emitted SARIF
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files=list(Path("results").rglob("*.sarif"))
+          assert files, "No CodeQL SARIF output to inspect"
+          count=sum(len(run.get("results",[])) for path in files for run in json.loads(path.read_text()).get("runs",[]))
+          print(f"CodeQL results: {count}")
+          assert count==0, "Review and resolve CodeQL results before release"
+          PY
   dependency-review:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -38,6 +49,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Inspect tracked source for high-confidence credential signatures
+        run: python scripts/check-secrets.py
       - name: Review locked package advisories
         run: |
           set -euo pipefail
