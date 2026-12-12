@@ -43,6 +43,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           node scripts/check-crm-browser.mjs
+          VOXNEXUS_MOBILE=1 node scripts/check-crm-browser.mjs
           node scripts/check-accessibility.mjs
           python scripts/pages-artifact.py verify --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$VOXNEXUS_MANIFEST" --sha "$GITHUB_SHA"
       - uses: actions/upload-artifact@v7
