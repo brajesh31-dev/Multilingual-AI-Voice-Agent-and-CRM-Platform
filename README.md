@@ -94,14 +94,14 @@ The diagram shows separate instances of the shared logic, not synchronization be
 
 | Layer | Technology |
 | --- | --- |
-| Interface | React 18, Vite 5, Lucide, Framer Motion |
+| Interface | React 18, Vite 7, Lucide, Framer Motion |
 | Shared logic | JavaScript ES modules, deterministic fixtures |
-| Local HTTP development | Express, Helmet, CORS |
-| Disposable database verification | MongoDB 8, Mongoose 8 |
+| Local HTTP development | Express 5, Helmet, CORS |
+| Disposable database verification | MongoDB 8, Mongoose 9 |
 | Quality gates | Node.js test runner, Chromium/Playwright, axe-core |
 | Intended distribution | GitHub Pages static build; GitHub Actions only |
 
-Original provider SDK and calendar references remain inactive development source. See [backend architecture](docs/BACKEND-ARCHITECTURE.md), [agent policies](docs/AGENT-POLICIES.md) and [licensing scope](docs/LICENSING.md).
+Original provider implementations remain in Git history; current legacy entry points fail closed and unused provider dependencies were removed after compatibility testing. See [backend architecture](docs/BACKEND-ARCHITECTURE.md), [agent policies](docs/AGENT-POLICIES.md) and [licensing scope](docs/LICENSING.md).
 
 ## Quickstart
 
@@ -137,6 +137,7 @@ node --test scripts/check-agents.mjs
 node --test scripts/check-voice.mjs
 node --test scripts/check-crm.mjs
 node --test scripts/check-simulation.mjs
+node --test scripts/check-defensive.mjs
 ```
 
 Install both dependency lockfiles first. The disposable database test and browser audits have separate CI-managed prerequisites; see the [workflow](.github/workflows/ci.yml), [database workflow](.github/workflows/database.yml), and [accessibility guide](docs/ACCESSIBILITY.md). Never run database verification against a non-disposable database.
@@ -208,13 +209,14 @@ These are scoped historical verification results, not an assertion that every la
 | [API contract](docs/API.md) | Current restricted fictional endpoint and input contracts |
 | [Testing](docs/TESTING.md) | Regression suites and exact CI evidence |
 | [Operations](docs/OPERATIONS.md) | Build, troubleshooting and sequential release gates |
+| [Defensive security](docs/DEFENSIVE-SECURITY.md) | Dependency remediation, CodeQL, static CSP and distribution notices |
 | [Maintenance](docs/MAINTENANCE.md) | Dependency and incident review policy |
 | [Release checklist](docs/RELEASE-CHECKLIST.md) | Evidence-gated deployment and release |
 | [Phase tracker](docs/PHASES.md) | Current verified gate and remaining release work |
 
 ## Privacy, deployment and release boundaries
 
-The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. GitHub Pages and release remain gated until the reviewed static artifact, third-party notices, defensive security checks, dependency compatibility, live static verification and final main-only branch review are complete. Dependabot PR #1 requires explicit compatibility and security review.
+The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. GitHub Pages and release remain gated until the reviewed static artifact, third-party notices, defensive security checks, dependency compatibility, live static verification and final main-only branch review are complete. Dependabot PR #1 was reviewed and a separately tested compatible fix was applied to main. Final PR and branch resolution remains pending. See [defensive security evidence](docs/DEFENSIVE-SECURITY.md).
 
 ## Repository policies
 
