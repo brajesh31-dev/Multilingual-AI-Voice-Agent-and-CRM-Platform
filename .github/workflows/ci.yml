@@ -44,6 +44,8 @@ jobs:
         run: python scripts/check-documentation.py
       - name: Verify repository support files and lockfile notices
         run: python scripts/check-support.py
+      - name: Verify built branding metadata
+        run: python scripts/check-branding.py
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
