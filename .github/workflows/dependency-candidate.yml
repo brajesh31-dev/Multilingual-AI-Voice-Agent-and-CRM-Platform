@@ -1,0 +1,49 @@
+name: VoxNexus isolated Vite compatibility review
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Resolve a candidate within React plugin supported major range
+        run: |
+          set -euo pipefail
+          npm install --prefix client --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund vite@7
+          node -e 'const p=require("./client/package-lock.json").packages;console.log(JSON.stringify({vite:p["node_modules/vite"].version,reactPlugin:p["node_modules/@vitejs/plugin-react"].version,reactPluginPeers:p["node_modules/@vitejs/plugin-react"].peerDependencies}));'
+          npm ci --prefix client --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix client run build
+      - name: Install isolated Chromium test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
+          node "$RUNNER_TEMP/voxnexus-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Exercise candidate through static user-facing entry point
+        run: |
+          BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-crm-browser.mjs
+          BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-accessibility.mjs
+          python scripts/check-branding.py
+      - name: Audit candidate and preserve proposed lockfiles for review
+        run: |
+          npm audit --prefix client --json > "$RUNNER_TEMP/candidate-audit.json" || true
+          node -e 'const x=require(process.argv[1]);if(!x.metadata?.vulnerabilities||x.error) process.exit(1);console.log(JSON.stringify(x.metadata.vulnerabilities));for(const [name,v] of Object.entries(x.vulnerabilities||{}))console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via}));if(x.metadata.vulnerabilities.total!==0)process.exit(1)' "$RUNNER_TEMP/candidate-audit.json"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: vite-compatibility-candidate
+          path: |
+            client/package.json
+            client/package-lock.json
+            ${{ runner.temp }}/candidate-audit.json
+          if-no-files-found: error
