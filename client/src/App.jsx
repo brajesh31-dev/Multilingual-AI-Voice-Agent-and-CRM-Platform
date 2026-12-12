@@ -7,6 +7,7 @@ import CRM from "./components/CRM.jsx";
 import Analytics from "./components/Analytics.jsx";
 import {PAGES,Overview,PromptStudio,IntegrationStatus} from "./components/Workspace.jsx";
 import {Catalog,Calendar,Guide,Privacy} from "./components/WorkspacePages.jsx";
+import {identity} from "../../src/identity.js";
 import {createCRM} from "../../src/crm.js";
 import {createSimulation} from "../../src/simulation.js";
 import {AGENTS} from "../../server/src/data/agents.js";
@@ -24,7 +25,7 @@ export default function App(){
   const sync=()=>{const id=readRoute();routeChanged.current=true;setView(id);window.scrollTo(0,0);};
   window.addEventListener("hashchange",sync);return ()=>window.removeEventListener("hashchange",sync);
  },[]);
- useEffect(()=>{document.title=PAGES.find(([key])=>key===view)[1]+" | VoxNexus AI";if(routeChanged.current){mainRef.current?.focus({preventScroll:true});routeChanged.current=false;}},[view]);
+ useEffect(()=>{document.title=PAGES.find(([key])=>key===view)[1]+" | "+identity.product;if(routeChanged.current){mainRef.current?.focus({preventScroll:true});routeChanged.current=false;}},[view]);
  function navigate(id){if(PAGES.some(([key])=>key===id))window.location.hash=id;}
  let page;
  switch(view){
@@ -43,6 +44,6 @@ export default function App(){
   {showIntro&&<dialog ref={introRef} className={reduced?"intro-dialog intro-static":"intro-dialog"} aria-label="Studio introduction" onCancel={e=>{e.preventDefault();closeIntro();}}>{reduced?<><h2>VoxNexus AI</h2><p>Explore eight fictional agents, 32 services and three languages. No audio or external integrations.</p><button className="btn" onClick={closeIntro}>Close introduction</button></>:<IntroAnimation onDone={closeIntro}/>}</dialog>}
   <header className="topbar"><div className="wrap topbar__in workspace-nav"><a className="brand" href="#home"><span className="brand__mark"><Cpu size={16}/></span>VoxNexus<span className="brand__ai">AI</span></a><nav className="nav" aria-label="Workspace navigation">{PAGES.map(([id,label])=><a key={id} href={"#"+id} className={view===id?"on":""} aria-current={view===id?"page":undefined}>{label}</a>)}</nav></div></header>
   <main id="main-content" ref={mainRef} tabIndex={-1}>{page}</main>
-  <footer><div className="wrap footer__in"><span>VoxNexus AI · Fictional demonstration · Brajesh Kumar</span><span>EN · हिंदी · मराठी</span><a href="#privacy">Privacy &amp; integrations</a></div></footer>
+  <footer><div className="wrap footer__in"><span>{identity.product} · Fictional demonstration · {identity.maintainer} ({identity.github})</span><span>EN · हिंदी · मराठी</span><a href="#privacy">Privacy &amp; integrations</a></div></footer>
  </div></MotionConfig>;
 }
