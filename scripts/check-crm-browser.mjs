@@ -3,22 +3,23 @@ import {createRequire} from "node:module";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {resolve} from "node:path";
+import {target,installBoundary} from "./browser-boundary.mjs";
 const require=createRequire(resolve(process.env.BROWSER_TOOL_DIR,"package.json"));
 const {chromium}=require("playwright");
-const origin="http://127.0.0.1:4173";
-const server=spawn(process.execPath,["node_modules/vite/bin/vite.js","preview","--host","127.0.0.1","--port","4173","--strictPort"],{cwd:"client",stdio:"inherit"});
+const config=target(4173),origin=config.origin,entry=config.entry;
+const server=config.external?null:spawn(process.execPath,["node_modules/vite/bin/vite.js","preview","--host","127.0.0.1","--port","4173","--strictPort"],{cwd:"client",stdio:"inherit"});
 let browser;
 try{
   let ready=false;
-  for(let i=0;i<80;i++){try{if((await fetch(origin)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
+  for(let i=0;i<80;i++){try{if((await fetch(entry)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
   assert.ok(ready,"Static preview failed to start");
   browser=await chromium.launch({headless:true});
-  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900},reducedMotion:"reduce"});
+  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
   const external=[],errors=[];
-  await context.route("**/*",route=>{const url=route.request().url();if(url.startsWith(origin+"/")&&!url.includes("/api/")&&!url.includes("/fictional-boundary-probe"))return route.continue();external.push(url);return route.abort();});
-  await context.addInitScript(()=>{window.__mediaRequests=0;Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>{window.__mediaRequests++;throw Error("Microphone requested");}});if(window.speechSynthesis)Object.defineProperty(window.speechSynthesis,"speak",{value:()=>{window.__mediaRequests++;throw Error("Speech synthesis requested");}});});
+  const verifyBoundary=await installBoundary(context,config,external,errors);
+
   const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
-  await page.goto(origin);await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  await page.goto(entry);await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
   // This harmless same-origin test must be blocked by the built policy before a request is made.
   const blocked=await page.evaluate(async()=>{
     const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content;
@@ -55,7 +56,7 @@ try{
   assert.equal(await page.getByTestId("booking-count").innerText(),"0");
   await page.getByRole("button",{name:"Pipeline",exact:true}).click();
   await page.getByRole("region",{name:"Qualified",exact:true}).getByTestId("lead-fixture-added-1").waitFor();
-  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Export fictional JSON"}).click();assert.equal((await download).suggestedFilename(),"voxnexus-fictional-crm.json");
+  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Export fictional JSON"}).click();const exported=await download;assert.equal(exported.suggestedFilename(),"voxnexus-fictional-crm.json");const json=JSON.parse(require("node:fs").readFileSync(await exported.path(),"utf8"));assert.equal(json.fictional,true);assert.equal(json.leads.length,9);assert.ok(json.leads.every(l=>l.fictional===true&&l.id.startsWith("lead-fixture-")&&l.name.startsWith("Fictional prospect ")));assert.ok(json.appointments.every(a=>a.fictional===true));assert.ok(json.leads.every(l=>!Object.keys(l).some(k=>["email","phone","recordingUrl","transcript"].includes(k))));
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();
   await page.getByRole("heading",{name:"Analytics & conversation simulation"}).waitFor();
   assert.equal(await page.getByTestId("scenario-count").innerText(),"0");
@@ -113,11 +114,11 @@ try{
     await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile overflow on "+label);
   }
-  await page.goto(origin+"/#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
-  await page.goto(origin+"/#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
-  await page.goto(origin+"/#unknown");await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
-  assert.equal(await page.evaluate(()=>window.__mediaRequests),0);
+  await page.goto(entry+"#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
+  await page.goto(entry+"#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
+  await page.goto(entry+"#unknown");await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  await verifyBoundary();
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log("PASS browser CRM: actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all nine views, catalog/calendar filters, prompt inspection, text-only dialog, hash navigation, mobile width, no API or external requests.");
   await context.close();
-}finally{await browser?.close();server.kill();await once(server,"exit").catch(()=>{});}
+}finally{await browser?.close();if(server&&server.exitCode===null){server.kill();await once(server,"exit").catch(()=>{});}}
