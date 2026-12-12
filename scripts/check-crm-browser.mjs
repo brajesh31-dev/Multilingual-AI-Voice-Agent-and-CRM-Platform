@@ -14,7 +14,8 @@ try{
   for(let i=0;i<80;i++){try{if((await fetch(entry)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
   assert.ok(ready,"Static preview failed to start");
   browser=await chromium.launch({headless:true});
-  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
+  const mobile=process.env.VOXNEXUS_MOBILE==="1";
+  const context=await browser.newContext({acceptDownloads:true,viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
   const external=[],errors=[];
   const verifyBoundary=await installBoundary(context,config,external,errors);
 
@@ -56,7 +57,7 @@ try{
   assert.equal(await page.getByTestId("booking-count").innerText(),"0");
   await page.getByRole("button",{name:"Pipeline",exact:true}).click();
   await page.getByRole("region",{name:"Qualified",exact:true}).getByTestId("lead-fixture-added-1").waitFor();
-  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Export fictional JSON"}).click();const exported=await download;assert.equal(exported.suggestedFilename(),"voxnexus-fictional-crm.json");const json=JSON.parse(require("node:fs").readFileSync(await exported.path(),"utf8"));assert.equal(json.fictional,true);assert.equal(json.leads.length,9);assert.ok(json.leads.every(l=>l.fictional===true&&l.id.startsWith("lead-fixture-")&&l.name.startsWith("Fictional prospect ")));assert.ok(json.appointments.every(a=>a.fictional===true));assert.ok(json.leads.every(l=>!Object.keys(l).some(k=>["email","phone","recordingUrl","transcript"].includes(k))));
+  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Export fictional JSON"}).click();const exported=await download;assert.equal(exported.suggestedFilename(),"voxnexus-fictional-crm.json");const json=JSON.parse(require("node:fs").readFileSync(await exported.path(),"utf8"));assert.equal(json.fictional,true);assert.equal(json.leads.length,9);assert.ok(json.leads.every(l=>l.fictional===true&&l.id.startsWith("lead-fixture-")&&l.name.startsWith("Fictional prospect ")));assert.equal(json.appointments.length,1);assert.ok(json.appointments.every(a=>a.fictional===true&&a.status==="cancelled"&&a.id.includes(":fixture-")));assert.ok(json.leads.every(l=>!Object.keys(l).some(k=>["email","phone","recordingUrl","transcript"].includes(k))));
   await nav.getByRole("link",{name:"Analytics",exact:true}).click();
   await page.getByRole("heading",{name:"Analytics & conversation simulation"}).waitFor();
   assert.equal(await page.getByTestId("scenario-count").innerText(),"0");
@@ -117,8 +118,12 @@ try{
   await page.goto(entry+"#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
   await page.goto(entry+"#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
   await page.goto(entry+"#unknown");await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  await page.goto(entry+"#crm");await page.getByTestId("lead-count").waitFor();
+  assert.equal(await page.getByTestId("lead-count").innerText(),"8","Reload must reset fictional records");
+  assert.equal(await page.getByTestId("booking-count").innerText(),"0");
+  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length,document.cookie]),[0,0,""],"No persisted customer data or cookies");
   await verifyBoundary();
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log("PASS browser CRM: actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all nine views, catalog/calendar filters, prompt inspection, text-only dialog, hash navigation, mobile width, no API or external requests.");
+  console.log("PASS browser CRM ("+(mobile?"mobile touch viewport":"desktop viewport")+"): actual static entry, lead creation, filter, qualification, booking, reschedule, cancellation, export, analytics scenarios, filters, shared state, all nine views, catalog/calendar filters, prompt inspection, text-only dialog, hash navigation, mobile width, no API or external requests.");
   await context.close();
 }finally{await browser?.close();if(server&&server.exitCode===null){server.kill();await once(server,"exit").catch(()=>{});}}
