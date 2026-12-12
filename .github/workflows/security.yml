@@ -24,16 +24,23 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
       - uses: github/codeql-action/analyze@v4
+        id: analyze
         with:
+          output: ${{ runner.temp }}/voxnexus-codeql
           category: "/language:${{ matrix.language }}"
       - name: Require zero results in the emitted SARIF
+        env:
+          SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          files=list(Path("results").rglob("*.sarif"))
+          directory=os.environ["SARIF_DIR"] or str(Path(os.environ["RUNNER_TEMP"])/"voxnexus-codeql")
+          files=list(Path(directory).rglob("*.sarif"))
           assert files, "No CodeQL SARIF output to inspect"
-          count=sum(len(run.get("results",[])) for path in files for run in json.loads(path.read_text()).get("runs",[]))
+          results=[r for path in files for run in json.loads(path.read_text()).get("runs",[]) for r in run.get("results",[])]
+          for result in results: print("CodeQL rule:",result.get("ruleId","unknown"))
+          count=len(results)
           print(f"CodeQL results: {count}")
           assert count==0, "Review and resolve CodeQL results before release"
           PY
