@@ -1,4 +1,4 @@
-name: VoxNexus isolated Vite compatibility review
+name: VoxNexus isolated dependency compatibility review
 on:
   push:
     branches: [main]
@@ -10,7 +10,17 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,14 +28,44 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Resolve a candidate within React plugin supported major range
+      - name: Review inactive imports and resolve compatible locked candidate
+        shell: bash
         run: |
           set -euo pipefail
-          npm install --prefix client --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund vite@7
-          node -e 'const p=require("./client/package-lock.json").packages;console.log(JSON.stringify({vite:p["node_modules/vite"].version,reactPlugin:p["node_modules/@vitejs/plugin-react"].version,reactPluginPeers:p["node_modules/@vitejs/plugin-react"].peerDependencies}));'
-          npm ci --prefix client --ignore-scripts --no-audit --no-fund
-      - run: npm --prefix client run build
-      - name: Install isolated Chromium test tooling
+          if git grep -nE '(@vapi-ai/web|googleapis|node-fetch)' -- 'client/src/*.js' 'client/src/*.jsx' 'server/src/*.js' 'server/scripts/*.js' 'api/*.js'; then
+            echo "Review remaining SDK references before removing dependencies"
+            exit 1
+          fi
+          npm uninstall --prefix client --package-lock-only --ignore-scripts --no-audit --no-fund @vapi-ai/web
+          npm uninstall --prefix server --package-lock-only --ignore-scripts --no-audit --no-fund googleapis node-fetch
+          npm install --prefix client --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund vite@7.3.8
+          for project in client server; do
+            npm audit fix --prefix "$project" --package-lock-only --ignore-scripts --no-fund || true
+            npm ci --prefix "$project" --ignore-scripts --no-audit --no-fund
+          done
+          node -e 'for(const name of ["client","server"]){const p=require("./"+name+"/package-lock.json").packages;console.log(name,JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k])=>["node_modules/vite","node_modules/@vitejs/plugin-react","node_modules/express","node_modules/mongoose","node_modules/mongodb"].includes(k)).map(([k,v])=>[k,v.version]))));}'
+          python scripts/update-notices.py
+          python scripts/check-support.py
+      - name: Audit both proposed lockfiles
+        run: |
+          set -euo pipefail
+          failed=0
+          for project in client server; do
+            npm audit --prefix "$project" --json > "$RUNNER_TEMP/$project-candidate-audit.json" || failed=1
+            node -e 'const x=require(process.argv[1]);if(!x.metadata?.vulnerabilities||x.error)process.exit(1);console.log(process.argv[2],JSON.stringify(x.metadata.vulnerabilities));for(const [name,v] of Object.entries(x.vulnerabilities||{})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}));' "$RUNNER_TEMP/$project-candidate-audit.json" "$project"
+          done
+          exit "$failed"
+      - name: Run all model and server regression checks
+        run: |
+          npm test
+          npm run build
+          node scripts/check-source-integration.mjs
+          for name in backend access agents voice crm simulation defensive; do node --test "scripts/check-$name.mjs"; done
+          VOXNEXUS_DISPOSABLE_DB=1 node --test scripts/check-database.mjs
+          python scripts/check-branding.py
+          python scripts/check-readme.py
+          python scripts/check-documentation.py
+      - name: Install isolated browser tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
           node "$RUNNER_TEMP/voxnexus-browser/node_modules/playwright/cli.js" install --with-deps chromium
@@ -33,17 +73,55 @@ jobs:
         run: |
           BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-crm-browser.mjs
           BROWSER_TOOL_DIR="$RUNNER_TEMP/voxnexus-browser" node scripts/check-accessibility.mjs
-          python scripts/check-branding.py
-      - name: Audit candidate and preserve proposed lockfiles for review
+      - name: Package reviewed candidate inputs and checksums
+        if: success()
         run: |
-          npm audit --prefix client --json > "$RUNNER_TEMP/candidate-audit.json" || true
-          node -e 'const x=require(process.argv[1]);if(!x.metadata?.vulnerabilities||x.error) process.exit(1);console.log(JSON.stringify(x.metadata.vulnerabilities));for(const [name,v] of Object.entries(x.vulnerabilities||{}))console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via}));if(x.metadata.vulnerabilities.total!==0)process.exit(1)' "$RUNNER_TEMP/candidate-audit.json"
+          mkdir -p "$RUNNER_TEMP/review/client" "$RUNNER_TEMP/review/server"
+          cp client/package.json client/package-lock.json "$RUNNER_TEMP/review/client/"
+          cp server/package.json server/package-lock.json "$RUNNER_TEMP/review/server/"
+          cp THIRD-PARTY-NOTICES.md "$RUNNER_TEMP/review/"
+          cd "$RUNNER_TEMP/review"
+          sha256sum client/package.json client/package-lock.json server/package.json server/package-lock.json THIRD-PARTY-NOTICES.md > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: reviewed-dependency-inputs
+          path: ${{ runner.temp }}/review/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: vite-compatibility-candidate
-          path: |
-            client/package.json
-            client/package-lock.json
-            ${{ runner.temp }}/candidate-audit.json
-          if-no-files-found: error
+          name: candidate-advisory-reports
+          path: ${{ runner.temp }}/*-candidate-audit.json
+          if-no-files-found: ignore
+  retain-reviewed-candidate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: candidate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Retain tested inputs in separate review branch (never merge)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name reviewed-dependency-inputs --dir "$RUNNER_TEMP/review"
+          (cd "$RUNNER_TEMP/review"; sha256sum --check SHA256SUMS)
+          branch="review/dependencies-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for path in client/package.json client/package-lock.json server/package.json server/package-lock.json THIRD-PARTY-NOTICES.md; do
+            cp "$RUNNER_TEMP/review/$path" "$path"
+            git add -- "$path"
+            if ! git diff --cached --quiet; then git commit -m "Retain verified dependency candidate: $path"; fi
+          done
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Reviewed candidate branch: $branch at $(git rev-parse HEAD). Main unchanged."
