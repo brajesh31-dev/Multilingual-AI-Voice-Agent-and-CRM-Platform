@@ -38,6 +38,10 @@ Phase 16 final main revision 0c4bcdf586287abb3bae72c4f8f447eaf0f78093 passed [fu
 
 See [DEFENSIVE-SECURITY.md](DEFENSIVE-SECURITY.md) for the exact 63-test result, static artifact and zero npm/CodeQL findings at 0215663. The candidate and main both passed their own browser tests.
 
+## Released v1.0.0 verification
+
+The exact release checkpoint passed all four workflow gates (63 Node tests) plus manual Pages deployment 48913736740, seven live file hashes and canonical entry, desktop/mobile Chromium and 14 axe scans. See [release evidence](RELEASE-v1.0.0.md) for exact revision and links. Later documentation-only checks do not imply a new deployed artifact.
+
 ## Limitations
 
-Real speech, LLM behavior, production accounts, external calendar synchronization and actual customer booking are intentionally unverified and disabled. Automated scans do not establish full accessibility or production security certification. Final dependency, static artifact and live Pages checks are later release gates.
+Real speech, LLM behavior, production accounts, external calendar synchronization and actual customer booking are intentionally unverified and disabled. Automated scans do not establish full accessibility or production security certification. Final dependency, static artifact and live Pages checks passed for the released fictional scope; repeat for future runtime releases.
