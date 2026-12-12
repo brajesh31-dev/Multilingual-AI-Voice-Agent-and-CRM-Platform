@@ -8,7 +8,7 @@
 | Default local HTTP | Liveness and catalog development | Loopback, no provider credentials |
 | Opt-in local fixture HTTP | Role-protected fictional API testing | Temporary local-only tokens and synthetic records; no live provider or calendar |
 | Disposable MongoDB CI | Schema and atomic reservation regression tests | Fresh loopback test database, synthetic records only |
-| Planned GitHub Pages | Reviewed static artifact | Same static fictional boundary; no server or provider credentials |
+| Verified GitHub Pages | Reviewed static artifact | Same static fictional boundary; no server or provider credentials |
 
 Use Node.js 22 and the committed lockfiles. The public build is intentionally separate from the server source and tests. Do not run the original OAuth/provisioning utilities or activate external integrations.
 
@@ -29,7 +29,9 @@ From the root, run npm ci --prefix client --ignore-scripts --no-audit --no-fund,
 | Unexpected browser network or media request | Stop the release; inspect the import graph and browser test evidence |
 | CI failure | Inspect the exact revision and failed step; fix and rerun without weakening the assertions |
 
-## Release gate sequence
+The existing [v1.0.0 release](RELEASE-v1.0.0.md) and verified live site remain pinned to the released commit. Documentation-only closeout does not redeploy or retag.
+
+## Future release gate sequence
 
 1. Complete documentation, repository support files and metadata.
 2. Review dependencies, notices, static artifact composition and defensive controls.
