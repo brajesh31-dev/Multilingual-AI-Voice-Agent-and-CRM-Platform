@@ -21,6 +21,7 @@ try{
  async function go(label,key){await nav.getByRole("link",{name:label,exact:true}).click();await page.waitForFunction(k=>location.hash==="#"+k,key);await nav.getByRole("link",{name:label,exact:true}).waitFor();await page.waitForFunction(k=>document.querySelector('nav [aria-current="page"]')?.getAttribute("href")==="#"+k,key);}
  async function audit(label){if(!(await page.evaluate(()=>Boolean(window.axe))))await page.evaluate(require("node:fs").readFileSync(require.resolve("axe-core/axe.min.js"),"utf8"));const report=await page.evaluate(()=>window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));for(const v of report.violations)violations.push({label,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});console.log("AXE "+label+": "+report.violations.length+" violations");}
  await page.goto(origin);
+ await page.getByRole("button",{name:"Skip to main content",exact:true}).waitFor({state:"attached"});
  await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),"Skip to main content");
  await page.keyboard.press("Enter");assert.equal(await page.evaluate(()=>document.activeElement.id),"main-content");
  for(const [label,key] of routes){await go(label,key);assert.equal(await page.locator("main h1").count(),1,label+" h1 count");await audit(label+" desktop");}
