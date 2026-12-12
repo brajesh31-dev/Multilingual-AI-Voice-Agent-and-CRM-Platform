@@ -42,6 +42,8 @@ jobs:
         run: python scripts/check-readme.py
       - name: Verify current engineering documentation
         run: python scripts/check-documentation.py
+      - name: Verify repository support files and lockfile notices
+        run: python scripts/check-support.py
       - name: Inspect tracked paths
         run: |
           python - <<'PY'
