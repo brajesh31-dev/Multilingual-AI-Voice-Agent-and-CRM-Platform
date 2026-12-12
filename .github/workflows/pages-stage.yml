@@ -1,0 +1,53 @@
+name: VoxNexus Pages staged verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --prefix client --ignore-scripts --no-audit --no-fund
+      - name: Build exact production Pages subpath
+        run: |
+          npm --prefix client run build -- --base=/Multilingual-AI-Voice-Agent-and-CRM-Platform/
+          python scripts/check-static-artifact.py
+          python scripts/check-branding.py
+          mkdir -p "$RUNNER_TEMP/reviewed-pages/site"
+          cp -a client/dist/. "$RUNNER_TEMP/reviewed-pages/site/"
+          python scripts/pages-artifact.py create --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$RUNNER_TEMP/reviewed-pages/manifest.json" --sha "$GITHUB_SHA"
+          cat "$RUNNER_TEMP/reviewed-pages/manifest.json"
+      - name: Install isolated Chromium and axe
+        run: |
+          npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
+          node "$RUNNER_TEMP/voxnexus-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify static files at Pages subpath (no backend or SPA rewrite)
+        env:
+          BROWSER_TOOL_DIR: ${{ runner.temp }}/voxnexus-browser
+          VOXNEXUS_TEST_URL: http://127.0.0.1:4175/Multilingual-AI-Voice-Agent-and-CRM-Platform/
+          VOXNEXUS_MANIFEST: ${{ runner.temp }}/reviewed-pages/manifest.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/static-host"
+          ln -s "$RUNNER_TEMP/reviewed-pages/site" "$RUNNER_TEMP/static-host/Multilingual-AI-Voice-Agent-and-CRM-Platform"
+          python -m http.server 4175 --bind 127.0.0.1 --directory "$RUNNER_TEMP/static-host" > "$RUNNER_TEMP/static-host.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          node scripts/check-crm-browser.mjs
+          node scripts/check-accessibility.mjs
+          python scripts/pages-artifact.py verify --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$VOXNEXUS_MANIFEST" --sha "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reviewed-pages
+          path: ${{ runner.temp }}/reviewed-pages/
+          if-no-files-found: error
+          retention-days: 14
