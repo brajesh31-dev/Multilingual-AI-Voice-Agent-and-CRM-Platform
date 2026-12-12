@@ -133,6 +133,7 @@ jobs:
           VOXNEXUS_MANIFEST: ${{ runner.temp }}/reviewed-pages/manifest.json
         run: |
           node scripts/check-crm-browser.mjs
+          VOXNEXUS_MOBILE=1 node scripts/check-crm-browser.mjs
           node scripts/check-accessibility.mjs
           python scripts/pages-artifact.py live --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$VOXNEXUS_MANIFEST" --sha "$GITHUB_SHA"
       - name: Verify main did not change during deployment
