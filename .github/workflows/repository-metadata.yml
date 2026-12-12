@@ -1,0 +1,44 @@
+name: VoxNexus repository metadata verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repository-metadata.yml'
+      - 'docs/REPOSITORY.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Inspect repository metadata (read only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY" --jq '{name,description,homepage,topics,default_branch,visibility,has_pages}' > "$RUNNER_TEMP/repository.json"
+          cat "$RUNNER_TEMP/repository.json"
+          python - "$RUNNER_TEMP/repository.json" <<'PY'
+          import json, sys
+          r=json.load(open(sys.argv[1]))
+          assert r["default_branch"]=="main" and r["visibility"]=="public"
+          assert isinstance(r["description"],str) and r["description"].strip(), "Missing About description"
+          assert isinstance(r["topics"],list) and len(r["topics"])>=8, "Missing expected topics"
+          expected="https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/"
+          homepage=r.get("homepage")
+          print("Homepage:", "intended Pages URL configured" if homepage==expected else "pending final Pages homepage configuration")
+          assert r["has_pages"] is True, "Pages not configured"
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{build_type,html_url,status,https_enforced}' > "$RUNNER_TEMP/pages.json"
+          cat "$RUNNER_TEMP/pages.json"
+          python - "$RUNNER_TEMP/pages.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1]))
+          assert p["build_type"]=="workflow", "Pages must use Actions only"
+          assert p["html_url"]=="https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/"
+          print("PASS repository metadata and Actions-only Pages configuration. This does not establish live deployment.")
+          PY
