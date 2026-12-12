@@ -15,10 +15,17 @@ try{
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900},reducedMotion:"reduce"});
   const external=[],errors=[];
-  await context.route("**/*",route=>{const url=route.request().url();if(url.startsWith(origin+"/")&&!url.includes("/api/"))return route.continue();external.push(url);return route.abort();});
+  await context.route("**/*",route=>{const url=route.request().url();if(url.startsWith(origin+"/")&&!url.includes("/api/")&&!url.includes("/fictional-boundary-probe"))return route.continue();external.push(url);return route.abort();});
   await context.addInitScript(()=>{window.__mediaRequests=0;Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:()=>{window.__mediaRequests++;throw Error("Microphone requested");}});if(window.speechSynthesis)Object.defineProperty(window.speechSynthesis,"speak",{value:()=>{window.__mediaRequests++;throw Error("Speech synthesis requested");}});});
   const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
   await page.goto(origin);await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
+  // This harmless same-origin test must be blocked by the built policy before a request is made.
+  const blocked=await page.evaluate(async()=>{
+    const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content;
+    if(!policy?.includes("connect-src 'none'"))return false;
+    try{await fetch(location.origin+"/fictional-boundary-probe");return false;}catch{return true;}
+  });
+  assert.equal(blocked,true,"Static connect-src policy must deny requests");
   const nav=page.getByRole("navigation",{name:"Workspace navigation"});
   for(const [label,heading] of [["Services","Service catalog"],["Calendar","Fictional appointment calendar"],["Prompt studio","Prompt studio"],["Privacy","Privacy & integration boundaries"],["Guide","Project guide"],["Agent studio","Fictional demo agents"]]){
     await nav.getByRole("link",{name:label,exact:true}).click();await page.getByRole("heading",{name:heading,exact:true}).waitFor();
