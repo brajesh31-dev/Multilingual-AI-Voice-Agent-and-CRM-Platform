@@ -209,6 +209,7 @@ These are scoped historical verification results, not an assertion that every la
 | [API contract](docs/API.md) | Current restricted fictional endpoint and input contracts |
 | [Testing](docs/TESTING.md) | Regression suites and exact CI evidence |
 | [Operations](docs/OPERATIONS.md) | Build, troubleshooting and sequential release gates |
+| [Pages staging and deployment](docs/PAGES.md) | Exact subpath build, manual publication and live hash/browser verification |
 | [Defensive security](docs/DEFENSIVE-SECURITY.md) | Dependency remediation, CodeQL, static CSP and distribution notices |
 | [Maintenance](docs/MAINTENANCE.md) | Dependency and incident review policy |
 | [Release checklist](docs/RELEASE-CHECKLIST.md) | Evidence-gated deployment and release |
