@@ -11,6 +11,9 @@ VoxNexus has separate test scopes: pure models, credential-free loopback HTTP, d
 | scripts/check-voice.mjs | Three-language session lifecycle and mocked inactive speech adapter (8) |
 | scripts/check-crm.mjs | Shared lead and appointment state, export and conflict rollback (4) |
 | scripts/check-simulation.mjs | Scenario preview matrix, outcomes and filtered metrics (5) |
+| scripts/check-defensive.mjs | Fail-closed legacy provider and CRM entry points (2) |
+| scripts/check-static-artifact.py | Static file allowlist, local assets, CSP and actual license texts |
+| scripts/check-secrets.py | High-confidence tracked-tree credential signatures |
 | scripts/check-database.mjs | Disposable MongoDB schema, atomic booking and revision-checked mutations (12) |
 | scripts/check-source-integration.mjs | Credential-free original catalog and health smoke test |
 | scripts/check-crm-browser.mjs | Nine-view Chromium journey and shared fictional state |
@@ -30,6 +33,10 @@ Required runs must report success for the exact reviewed main revision. Browser 
 ## Evidence
 
 Phase 16 final main revision 0c4bcdf586287abb3bae72c4f8f447eaf0f78093 passed [full-stack CI 48900675977](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48900675977) and [MongoDB CI 48900675911](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48900675911). The verified implementation had 61 Node tests, two Chromium scenarios, 14 zero-violation automated accessibility scans, and a documentation integrity check. Earlier exact phase evidence is retained in the [phase tracker](PHASES.md).
+
+## Phase 21 evidence
+
+See [DEFENSIVE-SECURITY.md](DEFENSIVE-SECURITY.md) for the exact 63-test result, static artifact and zero npm/CodeQL findings at 0215663. The candidate and main both passed their own browser tests.
 
 ## Limitations
 
