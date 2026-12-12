@@ -1,0 +1,50 @@
+name: VoxNexus defensive security
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
+  dependency-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Review locked package advisories
+        run: |
+          set -euo pipefail
+          failed=0
+          for project in client server; do
+            report="$RUNNER_TEMP/$project-audit.json"
+            npm audit --prefix "$project" --json > "$report" || failed=1
+            node -e 'const x=require(process.argv[1]); if(!x.metadata?.vulnerabilities||x.error) process.exit(1); console.log(process.argv[2],JSON.stringify(x.metadata.vulnerabilities)); for(const [name,v] of Object.entries(x.vulnerabilities||{})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via}));' "$report" "$project"
+          done
+          exit "$failed"
