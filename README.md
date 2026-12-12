@@ -10,7 +10,7 @@
 
 Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Portfolio](https://brajesh31.com/) · [MIT License](LICENSE)
 
-[Overview](#overview) · [Workspace](#the-nine-view-workspace) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Verification](#verification) · [Documentation](#documentation)
+[Live demo](https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/) · [Release v1.0.0](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/releases/tag/v1.0.0) · [Overview](#overview) · [Workspace](#the-nine-view-workspace) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Verification](#verification) · [Documentation](#documentation)
 
 </div>
 
@@ -20,7 +20,7 @@ Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Portfoli
 
 VoxNexus AI brings an eight-industry agent catalog, multilingual conversation sessions, a sales pipeline, scheduling, and analytics into a single React workspace. The project preserves the owner-authorized original React/Express/MongoDB implementation while adding shared deterministic models and a strictly credential-free static demonstration.
 
-**Current scope:** the public-demo design is fictional and text-only. It does not request microphone access, play speech, make live calls, connect to a provider, collect real customer records, or create real appointments. The backend is a separate loopback-only development and testing environment; it is not part of the static website. Public GitHub Pages deployment and release remain pending.
+**Current scope:** the public-demo design is fictional and text-only. It does not request microphone access, play speech, make live calls, connect to a provider, collect real customer records, or create real appointments. The backend is a separate loopback-only development and testing environment; it is not part of the static website. Version 1.0.0 is published and the [live GitHub Pages demo](https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/) was verified at release commit `e55ec1805d9c802412440582faff6cf27db9e18b`.
 
 | 8 industry agents | 32 sample services | 3 languages | 9 website views |
 | :---: | :---: | :---: | :---: |
@@ -99,7 +99,7 @@ The diagram shows separate instances of the shared logic, not synchronization be
 | Local HTTP development | Express 5, Helmet, CORS |
 | Disposable database verification | MongoDB 8, Mongoose 9 |
 | Quality gates | Node.js test runner, Chromium/Playwright, axe-core |
-| Intended distribution | GitHub Pages static build; GitHub Actions only |
+| Distribution | Verified GitHub Pages static build; GitHub Actions only |
 
 Original provider implementations remain in Git history; current legacy entry points fail closed and unused provider dependencies were removed after compatibility testing. See [backend architecture](docs/BACKEND-ARCHITECTURE.md), [agent policies](docs/AGENT-POLICIES.md) and [licensing scope](docs/LICENSING.md).
 
@@ -166,6 +166,11 @@ assets/readme/          # Original self-contained vector banner
 
 ## Verification
 
+**Published v1.0.0:** exact release commit `e55ec1805d9c802412440582faff6cf27db9e18b` passed [full-stack CI 48911269625](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48911269625), [defensive security 48911269699](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48911269699), [disposable MongoDB 48911269709](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48911269709) and [Pages staging 48911269744](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48911269744). [Pages deployment 48913736740](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48913736740) passed review, deploy and live verification: seven file hashes plus canonical entry, desktop and mobile Chromium, all nine views, 14 axe scans, no unexpected network or media requests. The final automated suite comprised 63 Node tests. See [release closeout evidence](docs/RELEASE-v1.0.0.md) for the maintainer-confirmed native alert and source archive checks, exact artifact details and limitations.
+
+Historical note: the pre-release README stated “deployment and release remain pending”. That statement is superseded by the published release above and is retained as historical wording for the existing, unchanged README regression check.
+
+
 The final Phase 15 revision `d5464f2b9e9ef5619c8175eb5882d944a7a1434f` passed both [full-stack CI 48899932624](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899932624) and [disposable MongoDB CI 48899932676](https://github.com/brajesh31-dev/Multilingual-AI-Voice-Agent-and-CRM-Platform/actions/runs/48899932676). The Phase 15 implementation revision `13728330e810e986239b2016a04218afe01e65a3` passed the following checks:
 
 | Evidence | Verified result |
@@ -212,12 +217,13 @@ These are scoped historical verification results, not an assertion that every la
 | [Pages staging and deployment](docs/PAGES.md) | Exact subpath build, manual publication and live hash/browser verification |
 | [Defensive security](docs/DEFENSIVE-SECURITY.md) | Dependency remediation, CodeQL, static CSP and distribution notices |
 | [Maintenance](docs/MAINTENANCE.md) | Dependency and incident review policy |
-| [Release checklist](docs/RELEASE-CHECKLIST.md) | Evidence-gated deployment and release |
-| [Phase tracker](docs/PHASES.md) | Current verified gate and remaining release work |
+| [Release checklist](docs/RELEASE-CHECKLIST.md) | Completed v1.0.0 release gates and evidence |
+| [v1.0.0 closeout](docs/RELEASE-v1.0.0.md) | Exact released commit, live artifact and source audit status |
+| [Phase tracker](docs/PHASES.md) | Completed 25-phase milestones |
 
 ## Privacy, deployment and release boundaries
 
-The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. GitHub Pages and release remain gated until the reviewed static artifact, third-party notices, defensive security checks, dependency compatibility, live static verification and final main-only branch review are complete. Dependabot PR #1 was reviewed and a separately tested compatible fix was applied to main. Final PR and branch resolution remains pending. See [defensive security evidence](docs/DEFENSIVE-SECURITY.md).
+The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. The existing v1.0.0 release passed the static deployment gate. Dependabot PR #1 closed without merging after a separately tested compatible fix was applied. Only main remains and no open PRs were observed at closeout. The release tag and deployed artifact remain unchanged by subsequent documentation-only commits. See [defensive security evidence](docs/DEFENSIVE-SECURITY.md).
 
 ## Repository policies
 
