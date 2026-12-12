@@ -1,0 +1,146 @@
+name: VoxNexus manually gated Pages deployment
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact verified main commit (40 hex characters)
+        required: true
+        type: string
+      staged_run_id:
+        description: Successful Pages staged verification run for that commit
+        required: true
+        type: string
+      confirmation:
+        description: Confirm publishing only the reviewed fictional static artifact
+        required: true
+        type: choice
+        options:
+          - DO_NOT_DEPLOY
+          - PUBLISH_REVIEWED_STATIC_SITE
+        default: DO_NOT_DEPLOY
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: voxnexus-pages-deploy
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH_REVIEWED_STATIC_SITE'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require exact current main and four successful workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          STAGED_RUN: ${{ inputs.staged_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ && "$STAGED_RUN" =~ ^[0-9]+$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$EXPECTED_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type=="workflow" and .https_enforced==true' | grep -x true
+          for workflow in ci.yml security.yml database.yml pages-stage.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$EXPECTED_SHA&branch=main&per_page=100" > "$RUNNER_TEMP/runs.json"
+            python - "$RUNNER_TEMP/runs.json" "$workflow" "$EXPECTED_SHA" "$STAGED_RUN" <<'PY'
+          import json,sys
+          path,workflow,sha,stage_id=sys.argv[1:]
+          runs=json.load(open(path))["workflow_runs"]
+          matches=[r for r in runs if r["head_sha"]==sha and r["head_branch"]=="main" and r["event"] in {"push","workflow_dispatch"}]
+          assert matches, f"No exact-main run for {workflow}"
+          latest=max(matches,key=lambda r:r["id"])
+          assert latest["status"]=="completed" and latest["conclusion"]=="success", f"Latest {workflow} gate is not green"
+          if workflow=="pages-stage.yml": assert str(latest["id"])==stage_id, "Incorrect staged run"
+          print(f"PASS exact-main gate: {workflow} run {latest['id']}")
+          PY
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGED_RUN/artifacts" > "$RUNNER_TEMP/artifacts.json"
+          python - "$RUNNER_TEMP/artifacts.json" <<'PY'
+          import json,sys
+          items=[x for x in json.load(open(sys.argv[1]))["artifacts"] if x["name"]=="reviewed-pages" and not x["expired"]]
+          assert len(items)==1, "Expected one unexpired reviewed artifact"
+          print("Reviewed artifact ID:",items[0]["id"],"digest:",items[0].get("digest"))
+          PY
+          gh run download "$STAGED_RUN" --name reviewed-pages --dir "$RUNNER_TEMP/reviewed-pages"
+      - name: Verify downloaded artifact without rebuilding
+        run: |
+          python scripts/pages-artifact.py verify --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$RUNNER_TEMP/reviewed-pages/manifest.json" --sha "$GITHUB_SHA"
+          mkdir -p client/dist
+          cp -a "$RUNNER_TEMP/reviewed-pages/site/." client/dist/
+          python scripts/check-static-artifact.py
+          python scripts/check-branding.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/reviewed-pages/site
+  deploy:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Recheck main after environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Deploy reviewed static artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Download same reviewed artifact for independent live comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGED_RUN: ${{ inputs.staged_run_id }}
+        run: gh run download "$STAGED_RUN" --name reviewed-pages --dir "$RUNNER_TEMP/reviewed-pages"
+      - name: Verify every live file and canonical entry against SHA-256
+        run: python scripts/pages-artifact.py live --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$RUNNER_TEMP/reviewed-pages/manifest.json" --sha "$GITHUB_SHA"
+      - name: Install isolated Chromium and axe tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/voxnexus-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
+          node "$RUNNER_TEMP/voxnexus-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify actual live entry point and desktop/mobile journeys
+        env:
+          BROWSER_TOOL_DIR: ${{ runner.temp }}/voxnexus-browser
+          VOXNEXUS_TEST_URL: https://brajesh31-dev.github.io/Multilingual-AI-Voice-Agent-and-CRM-Platform/
+          VOXNEXUS_MANIFEST: ${{ runner.temp }}/reviewed-pages/manifest.json
+        run: |
+          node scripts/check-crm-browser.mjs
+          node scripts/check-accessibility.mjs
+          python scripts/pages-artifact.py live --dist "$RUNNER_TEMP/reviewed-pages/site" --manifest "$VOXNEXUS_MANIFEST" --sha "$GITHUB_SHA"
+      - name: Verify main did not change during deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Record live verification evidence
+        run: |
+          echo "Verified exact live Pages revision: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "All static file hashes, two Chromium journeys and accessibility scans passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "This workflow does not publish releases or modify repository metadata." >> "$GITHUB_STEP_SUMMARY"
