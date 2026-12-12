@@ -39,6 +39,8 @@ jobs:
           npm uninstall --prefix client --package-lock-only --ignore-scripts --no-audit --no-fund @vapi-ai/web
           npm uninstall --prefix server --package-lock-only --ignore-scripts --no-audit --no-fund googleapis node-fetch
           npm install --prefix client --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund vite@7.3.8
+          # Audit identified remaining driver findings requiring a tested major-version fix.
+          npm install --prefix server --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund mongoose@9.13.4 express@5
           for project in client server; do
             npm audit fix --prefix "$project" --package-lock-only --ignore-scripts --no-fund || true
             npm ci --prefix "$project" --ignore-scripts --no-audit --no-fund
