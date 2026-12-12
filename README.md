@@ -208,11 +208,17 @@ These are scoped historical verification results, not an assertion that every la
 | [API contract](docs/API.md) | Current restricted fictional endpoint and input contracts |
 | [Testing](docs/TESTING.md) | Regression suites and exact CI evidence |
 | [Operations](docs/OPERATIONS.md) | Build, troubleshooting and sequential release gates |
+| [Maintenance](docs/MAINTENANCE.md) | Dependency and incident review policy |
+| [Release checklist](docs/RELEASE-CHECKLIST.md) | Evidence-gated deployment and release |
 | [Phase tracker](docs/PHASES.md) | Current verified gate and remaining release work |
 
 ## Privacy, deployment and release boundaries
 
 The public demo is static, fictional and credential-free. Live voice, microphone, external calendar operations, provider credentials and customer records are outside its scope. Source authorization is not authorization to access real accounts. GitHub Pages and release remain gated until the reviewed static artifact, third-party notices, defensive security checks, dependency compatibility, live static verification and final main-only branch review are complete. Dependabot PR #1 requires explicit compatibility and security review.
+
+## Repository policies
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party notice inventory](THIRD-PARTY-NOTICES.md)
 
 ## License and maintainer
 
