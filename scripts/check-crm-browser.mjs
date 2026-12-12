@@ -118,7 +118,7 @@ try{
   await page.goto(entry+"#prompts");await page.getByRole("heading",{name:"Prompt studio",exact:true}).waitFor();
   await page.goto(entry+"#privacy");await page.getByRole("heading",{name:"Privacy & integration boundaries"}).waitFor();
   await page.goto(entry+"#unknown");await page.getByRole("heading",{name:"Intelligent conversations. Connected workflows."}).waitFor();
-  await page.goto(entry+"#crm");await page.getByTestId("lead-count").waitFor();
+  await page.goto(entry+"#crm");await page.reload();await page.getByTestId("lead-count").waitFor();
   assert.equal(await page.getByTestId("lead-count").innerText(),"8","Reload must reset fictional records");
   assert.equal(await page.getByTestId("booking-count").innerText(),"0");
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length,document.cookie]),[0,0,""],"No persisted customer data or cookies");
