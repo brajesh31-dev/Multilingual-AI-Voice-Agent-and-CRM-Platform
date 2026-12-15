@@ -12,7 +12,7 @@ The shared model caps leads at 250 and appointments at 200; activity histories r
 
 Open the built application, choose CRM in the navigation, add a sample lead using a catalog agent and service, search/filter/sort the pipeline, move the sample lead to Qualified, select an available sample time, and explicitly confirm the simulation. The Appointments view supports rescheduling and cancellation. The pipeline and metrics update from the same store. Export fictional JSON creates a local browser file only. Navigating between workspace views retains state; reloading discards it. No operator credentials are required or collected by this browser-only demo. All actions are fictional; server-side authorization is separate.
 
-The original agent gallery now uses the reviewed local catalog rather than fetching an API, and remote font links have been removed. These changes support verification of the built homepage and CRM without external requests. Public deployment remains a later phase; the final build still requires a complete asset, dependency and permission review.
+The original agent gallery now uses the reviewed local catalog rather than fetching an API, and remote font links have been removed. These changes support verification of the built homepage and CRM without external requests. The reviewed fictional static workspace was subsequently published with v1.0.0. See the [live deployment evidence](PAGES.md#published-live-checkpoint) and the [fictional lead and booking walkthrough](DEMO-WALKTHROUGH.md). The restricted loopback API remains separate and is not deployed with the site.
 
 ## Protected local API
 
