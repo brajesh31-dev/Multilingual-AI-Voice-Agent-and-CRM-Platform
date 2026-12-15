@@ -6,7 +6,7 @@ Use the [published static workspace](https://brajesh31-dev.github.io/Multilingua
 
 | Step | What to do | What to watch |
 | --- | --- | --- |
-| Preview a conversation | Open Agent studio and preview a sample in one of the three supported languages. | Preview is read-only. A scripted transcript can be reviewed without making a call or adding a CRM lead. |
+| Preview a conversation | Open Analytics, choose a scenario and one of the three languages, then preview without confirming. To read an interactive scripted conversation instead, use Agent studio. | Preview is read-only. A scripted transcript can be reviewed without making a call or adding a CRM lead. |
 | Make a fictional lead | Open CRM and create a sample lead from the provided agent and service catalog. Then move it to Qualified. | Qualification is not a booking and does not reserve a slot. |
 | Reserve a sample time | Choose an available sample slot for that lead and explicitly confirm. | The linked appointment appears in Appointments and the lead now displays Booked. |
 | Try two changes | Reschedule the same booking, then cancel it. | Rescheduling preserves the booking identity; cancellation releases the slot and restores Qualified. |
