@@ -16,6 +16,16 @@ Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Portfoli
 
 ---
 
+## 🧭 Contents
+
+1. [Overview](#overview) and [workspace views](#the-nine-view-workspace)
+2. [Industry agent catalog](#industry-agent-catalog)
+3. [Core workflows](#core-workflows) and [fictional lead and booking walkthrough](docs/DEMO-WALKTHROUGH.md)
+4. [Architecture](#architecture) and [quickstart](#quickstart)
+5. [Repository map](#repository-map) and [verification](#verification)
+6. [Documentation](#documentation), [privacy and deployment boundaries](#privacy-deployment-and-release-boundaries), and [repository policies](#repository-policies)
+7. [License and maintainer](#license-and-maintainer)
+
 ## Overview
 
 VoxNexus AI brings an eight-industry agent catalog, multilingual conversation sessions, a sales pipeline, scheduling, and analytics into a single React workspace. The project preserves the owner-authorized original React/Express/MongoDB implementation while adding shared deterministic models and a strictly credential-free static demonstration.
